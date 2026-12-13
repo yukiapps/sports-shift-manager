@@ -1,0 +1,4 @@
+shift-manager-backup*.json
+*.csv
+*.zip
+.DS_Store

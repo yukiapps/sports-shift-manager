@@ -1,0 +1,54 @@
+<!doctype html><meta charset=utf-8><meta name="robots" content="noindex,nofollow,noarchive"><title>Shift Manager QA</title>
+<button id="run">架空データでテスト開始</button>
+<pre id="result"></pre><iframe src="index.html" width="375" height="812"></iframe>
+<script>
+const frame=document.querySelector('iframe'),log=x=>result.textContent+=x+'\n'
+run.onclick=async()=>{
+ if(localStorage.getItem("shift-manager-demo-v01")!==null)return log("保存データがあるため別のブラウザ環境で実行してください")
+ run.disabled=true
+ try{
+ const seed=await (await fetch('sample-data.json')).json()
+ for(const width of [375,390,1366]){
+ frame.width=width
+ const w=frame.contentWindow,q=s=>w.document.querySelector(s),click=s=>q(s).click(),tab=t=>click('[data-tab="'+t+'"]'),act=(a,extra='')=>click('[data-act="'+a+'"]'+extra)
+ const data=()=>JSON.parse(w.localStorage.getItem('shift-manager-demo-v01')),check=(x,m)=>{if(!x)throw Error(m)}
+ w.confirm=()=>true
+ tab('settings');act('reset')
+ check(JSON.stringify(data())===JSON.stringify(seed),'seed')
+ for(const t of ['settings','analysis','events','shifts','home']){
+ tab(t);check(w.document.documentElement.scrollWidth<=width,t+' overflow')
+ }
+ act('fill-week')
+ const event=id=>data().events.find(e=>e.id===id)
+ check(event('E7').slots[0].family==='F05'&&event('E8').slots.every(s=>s.family)&&event('E10').slots.every(s=>s.family),'week')
+ tab('events');act('detail','[data-id=E8]');act('confirm-event')
+ check(event('E8').status==='confirmed','confirm')
+ const old=event('E8').slots[0].family
+ act('pick');act('choose',':enabled:not([data-family="'+old+'"])')
+ check(event('E8').status==='planned'&&event('E8').slots[0].family!==old,'swap')
+ act('confirm-event');act('complete')
+ check(event('E8').status==='done'&&event('E8').slots[2].points===1.5,'complete')
+ act('close');act('detail','[data-id=E7]');act('cancel');act('close')
+ check(event('E7').status==='cancelled','cancel')
+ act('new');q('[name=venue]').value='QA';click('#event-form button[type=submit]')
+ check(data().events.length===27,'add')
+ act('close');tab('analysis');check(w.document.querySelectorAll('.chartline').length>=20,'chart')
+ const before=JSON.stringify(data())
+ await new Promise(resolve=>{frame.onload=resolve;w.location.reload()})
+ check(w.document.body.innerText.includes('Shift Manager')&&JSON.stringify(data())===before,'reload')
+ w.confirm=()=>true;tab('settings')
+ for(const a of ['csv','export']){
+ let blob
+ const save=w.URL.createObjectURL
+ w.URL.createObjectURL=b=>{blob=b;return save.call(w.URL,b)}
+ w.HTMLAnchorElement.prototype.click=()=>{}
+ act(a);w.URL.createObjectURL=save
+ const content=await blob.text()
+ check(a==='csv'?content.includes('QA'):JSON.stringify(JSON.parse(content))===before,a)
+ }
+ act('reset');check(data().events.length===26,'reset')
+ log(width+' PASS')
+ }
+ }catch(e){log(e.stack||e)}finally{localStorage.removeItem("shift-manager-demo-v01");run.disabled=false;frame.src='index.html'}
+}
+</script>

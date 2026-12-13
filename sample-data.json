@@ -1,0 +1,884 @@
+{
+  "schema": 1,
+  "settings": {
+    "practice": 1,
+    "match": 1,
+    "referee": 1.5,
+    "threshold": 0.5,
+    "practiceCount": 1,
+    "matchCount": 2,
+    "refereeCount": 1
+  },
+  "families": [
+    {
+      "id": "F01",
+      "name": "佐藤",
+      "ref": true,
+      "exempt": false,
+      "ng": "",
+      "status": "active",
+      "joined": "2027-04-01",
+      "left": "",
+      "unavailable": []
+    },
+    {
+      "id": "F02",
+      "name": "鈴木",
+      "ref": true,
+      "exempt": false,
+      "ng": "weekday",
+      "status": "active",
+      "joined": "2027-04-01",
+      "left": "",
+      "unavailable": []
+    },
+    {
+      "id": "F03",
+      "name": "高橋",
+      "ref": false,
+      "exempt": true,
+      "ng": "weekday",
+      "status": "active",
+      "joined": "2027-04-01",
+      "left": "",
+      "unavailable": []
+    },
+    {
+      "id": "F04",
+      "name": "田中",
+      "ref": true,
+      "exempt": false,
+      "ng": "sunAM",
+      "status": "active",
+      "joined": "2027-04-01",
+      "left": "",
+      "unavailable": []
+    },
+    {
+      "id": "F05",
+      "name": "伊藤",
+      "ref": false,
+      "exempt": false,
+      "ng": "weekday",
+      "status": "active",
+      "joined": "2027-04-01",
+      "left": "",
+      "unavailable": []
+    },
+    {
+      "id": "F06",
+      "name": "渡辺",
+      "ref": true,
+      "exempt": true,
+      "ng": "weekday",
+      "status": "active",
+      "joined": "2027-04-01",
+      "left": "",
+      "unavailable": []
+    },
+    {
+      "id": "F07",
+      "name": "山本",
+      "ref": false,
+      "exempt": false,
+      "ng": "satAM",
+      "status": "active",
+      "joined": "2027-04-01",
+      "left": "",
+      "unavailable": []
+    },
+    {
+      "id": "F08",
+      "name": "中村",
+      "ref": true,
+      "exempt": false,
+      "ng": "",
+      "status": "active",
+      "joined": "2027-04-01",
+      "left": "",
+      "unavailable": []
+    },
+    {
+      "id": "F09",
+      "name": "小林",
+      "ref": false,
+      "exempt": false,
+      "ng": "weekday",
+      "status": "active",
+      "joined": "2027-04-01",
+      "left": "",
+      "unavailable": []
+    },
+    {
+      "id": "F10",
+      "name": "加藤",
+      "ref": true,
+      "exempt": false,
+      "ng": "sat",
+      "status": "active",
+      "joined": "2027-04-01",
+      "left": "",
+      "unavailable": []
+    },
+    {
+      "id": "F11",
+      "name": "吉田",
+      "ref": false,
+      "exempt": true,
+      "ng": "weekday",
+      "status": "active",
+      "joined": "2027-04-01",
+      "left": "",
+      "unavailable": []
+    },
+    {
+      "id": "F12",
+      "name": "山口",
+      "ref": true,
+      "exempt": false,
+      "ng": "weekday",
+      "status": "active",
+      "joined": "2027-04-01",
+      "left": "",
+      "unavailable": []
+    },
+    {
+      "id": "F13",
+      "name": "松本",
+      "ref": false,
+      "exempt": false,
+      "ng": "sunPM",
+      "status": "active",
+      "joined": "2027-04-01",
+      "left": "",
+      "unavailable": []
+    },
+    {
+      "id": "F14",
+      "name": "井上",
+      "ref": true,
+      "exempt": false,
+      "ng": "",
+      "status": "active",
+      "joined": "2027-04-01",
+      "left": "",
+      "unavailable": []
+    },
+    {
+      "id": "F15",
+      "name": "木村",
+      "ref": false,
+      "exempt": false,
+      "ng": "weekday",
+      "status": "active",
+      "joined": "2027-04-01",
+      "left": "",
+      "unavailable": []
+    },
+    {
+      "id": "F16",
+      "name": "林",
+      "ref": true,
+      "exempt": true,
+      "ng": "satPM",
+      "status": "active",
+      "joined": "2027-04-01",
+      "left": "",
+      "unavailable": []
+    },
+    {
+      "id": "F17",
+      "name": "清水",
+      "ref": false,
+      "exempt": false,
+      "ng": "weekday",
+      "status": "active",
+      "joined": "2027-04-01",
+      "left": "",
+      "unavailable": []
+    },
+    {
+      "id": "F18",
+      "name": "斎藤",
+      "ref": true,
+      "exempt": false,
+      "ng": "weekday",
+      "status": "active",
+      "joined": "2027-04-01",
+      "left": "",
+      "unavailable": []
+    },
+    {
+      "id": "F19",
+      "name": "森",
+      "ref": false,
+      "exempt": false,
+      "ng": "",
+      "status": "active",
+      "joined": "2027-04-01",
+      "left": "",
+      "unavailable": []
+    },
+    {
+      "id": "F20",
+      "name": "池田",
+      "ref": false,
+      "exempt": false,
+      "ng": "weekday",
+      "status": "active",
+      "joined": "2027-04-10",
+      "left": "",
+      "unavailable": []
+    }
+  ],
+  "events": [
+    {
+      "id": "E1",
+      "date": "2027-04-03",
+      "type": "practice",
+      "start": "09:00",
+      "end": "12:00",
+      "status": "done",
+      "venue": "サンプル会場",
+      "note": "",
+      "revision": 0,
+      "slots": [
+        {
+          "id": "S0",
+          "role": "practice",
+          "family": "F01",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "E2",
+      "date": "2027-04-04",
+      "type": "match",
+      "start": "13:00",
+      "end": "16:00",
+      "status": "done",
+      "venue": "サンプル会場",
+      "note": "",
+      "revision": 0,
+      "slots": [
+        {
+          "id": "S0",
+          "role": "match",
+          "family": "F02",
+          "points": 1
+        },
+        {
+          "id": "S1",
+          "role": "match",
+          "family": "F05",
+          "points": 1
+        },
+        {
+          "id": "S2",
+          "role": "referee",
+          "family": "F08",
+          "points": 1.5
+        }
+      ]
+    },
+    {
+      "id": "E3",
+      "date": "2027-04-07",
+      "type": "weekday",
+      "start": "16:00",
+      "end": "18:00",
+      "status": "done",
+      "venue": "サンプル会場",
+      "note": "",
+      "revision": 0,
+      "slots": [
+        {
+          "id": "S0",
+          "role": "practice",
+          "family": "F01",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "E4",
+      "date": "2027-04-10",
+      "type": "practice",
+      "start": "09:00",
+      "end": "12:00",
+      "status": "cancelled",
+      "venue": "サンプル会場",
+      "note": "雨天中止",
+      "revision": 0,
+      "slots": [
+        {
+          "id": "S0",
+          "role": "practice",
+          "family": "F09",
+          "points": null
+        }
+      ]
+    },
+    {
+      "id": "E5",
+      "date": "2027-04-11",
+      "type": "official",
+      "start": "08:30",
+      "end": "12:30",
+      "status": "done",
+      "venue": "サンプル会場",
+      "note": "",
+      "revision": 0,
+      "slots": [
+        {
+          "id": "S0",
+          "role": "match",
+          "family": "F07",
+          "points": 1
+        },
+        {
+          "id": "S1",
+          "role": "match",
+          "family": "F14",
+          "points": 1
+        },
+        {
+          "id": "S2",
+          "role": "referee",
+          "family": "F08",
+          "points": 1.5
+        }
+      ]
+    },
+    {
+      "id": "E6",
+      "date": "2027-04-14",
+      "type": "weekday",
+      "start": "16:00",
+      "end": "18:00",
+      "status": "done",
+      "venue": "サンプル会場",
+      "note": "",
+      "revision": 0,
+      "slots": [
+        {
+          "id": "S0",
+          "role": "practice",
+          "family": "F01",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "E7",
+      "date": "2027-04-17",
+      "type": "practice",
+      "start": "13:00",
+      "end": "16:00",
+      "status": "confirmed",
+      "venue": "サンプル会場",
+      "note": "",
+      "revision": 0,
+      "slots": [
+        {
+          "id": "S0",
+          "role": "practice",
+          "family": "F05",
+          "points": null
+        }
+      ]
+    },
+    {
+      "id": "E8",
+      "date": "2027-04-18",
+      "type": "official",
+      "start": "09:00",
+      "end": "12:00",
+      "status": "planned",
+      "venue": "会場 A",
+      "note": "4日前に追加された想定",
+      "revision": 0,
+      "slots": [
+        {
+          "id": "S0",
+          "role": "match",
+          "family": "",
+          "points": null
+        },
+        {
+          "id": "S1",
+          "role": "match",
+          "family": "",
+          "points": null
+        },
+        {
+          "id": "S2",
+          "role": "referee",
+          "family": "",
+          "points": null
+        }
+      ]
+    },
+    {
+      "id": "E9",
+      "date": "2027-04-18",
+      "type": "match",
+      "start": "14:00",
+      "end": "17:00",
+      "status": "planned",
+      "venue": "会場 B",
+      "note": "",
+      "revision": 0,
+      "slots": [
+        {
+          "id": "S0",
+          "role": "match",
+          "family": "",
+          "points": null
+        },
+        {
+          "id": "S1",
+          "role": "match",
+          "family": "",
+          "points": null
+        },
+        {
+          "id": "S2",
+          "role": "referee",
+          "family": "",
+          "points": null
+        }
+      ]
+    },
+    {
+      "id": "E10",
+      "date": "2027-04-21",
+      "type": "weekday",
+      "start": "16:00",
+      "end": "18:00",
+      "status": "planned",
+      "venue": "サンプル会場",
+      "note": "",
+      "revision": 0,
+      "slots": [
+        {
+          "id": "S0",
+          "role": "practice",
+          "family": "",
+          "points": null
+        }
+      ]
+    },
+    {
+      "id": "E11",
+      "date": "2027-04-24",
+      "type": "practice",
+      "start": "09:00",
+      "end": "12:00",
+      "status": "confirmed",
+      "venue": "サンプル会場",
+      "note": "",
+      "revision": 0,
+      "slots": [
+        {
+          "id": "S0",
+          "role": "practice",
+          "family": "F13",
+          "points": null
+        }
+      ]
+    },
+    {
+      "id": "E12",
+      "date": "2027-04-25",
+      "type": "official",
+      "start": "09:00",
+      "end": "12:00",
+      "status": "draft",
+      "venue": "未定",
+      "note": "仮の時間",
+      "revision": 0,
+      "slots": [
+        {
+          "id": "S0",
+          "role": "match",
+          "family": "",
+          "points": null
+        },
+        {
+          "id": "S1",
+          "role": "match",
+          "family": "",
+          "points": null
+        },
+        {
+          "id": "S2",
+          "role": "referee",
+          "family": "",
+          "points": null
+        }
+      ]
+    },
+    {
+      "id": "E13",
+      "date": "2027-04-29",
+      "type": "cup",
+      "start": "09:00",
+      "end": "16:00",
+      "status": "planned",
+      "venue": "サンプル会場",
+      "note": "",
+      "revision": 0,
+      "slots": [
+        {
+          "id": "S0",
+          "role": "match",
+          "family": "",
+          "points": null
+        },
+        {
+          "id": "S1",
+          "role": "match",
+          "family": "",
+          "points": null
+        },
+        {
+          "id": "S2",
+          "role": "referee",
+          "family": "",
+          "points": null
+        }
+      ]
+    },
+    {
+      "id": "E14",
+      "date": "2027-05-01",
+      "type": "practice",
+      "start": "09:00",
+      "end": "12:00",
+      "status": "planned",
+      "venue": "サンプル会場",
+      "note": "",
+      "revision": 0,
+      "slots": [
+        {
+          "id": "S0",
+          "role": "practice",
+          "family": "",
+          "points": null
+        }
+      ]
+    },
+    {
+      "id": "E15",
+      "date": "2027-05-02",
+      "type": "match",
+      "start": "09:00",
+      "end": "12:00",
+      "status": "planned",
+      "venue": "会場 A",
+      "note": "",
+      "revision": 0,
+      "slots": [
+        {
+          "id": "S0",
+          "role": "match",
+          "family": "",
+          "points": null
+        },
+        {
+          "id": "S1",
+          "role": "match",
+          "family": "",
+          "points": null
+        },
+        {
+          "id": "S2",
+          "role": "referee",
+          "family": "",
+          "points": null
+        }
+      ]
+    },
+    {
+      "id": "E16",
+      "date": "2027-05-02",
+      "type": "match",
+      "start": "09:00",
+      "end": "12:00",
+      "status": "planned",
+      "venue": "会場 B",
+      "note": "同時開催の想定",
+      "revision": 0,
+      "slots": [
+        {
+          "id": "S0",
+          "role": "match",
+          "family": "",
+          "points": null
+        },
+        {
+          "id": "S1",
+          "role": "match",
+          "family": "",
+          "points": null
+        },
+        {
+          "id": "S2",
+          "role": "referee",
+          "family": "",
+          "points": null
+        }
+      ]
+    },
+    {
+      "id": "E17",
+      "date": "2027-05-05",
+      "type": "practice",
+      "start": "13:00",
+      "end": "16:00",
+      "status": "draft",
+      "venue": "サンプル会場",
+      "note": "",
+      "revision": 0,
+      "slots": [
+        {
+          "id": "S0",
+          "role": "practice",
+          "family": "",
+          "points": null
+        }
+      ]
+    },
+    {
+      "id": "E18",
+      "date": "2027-05-08",
+      "type": "practice",
+      "start": "09:00",
+      "end": "12:00",
+      "status": "planned",
+      "venue": "サンプル会場",
+      "note": "",
+      "revision": 0,
+      "slots": [
+        {
+          "id": "S0",
+          "role": "practice",
+          "family": "",
+          "points": null
+        }
+      ]
+    },
+    {
+      "id": "E19",
+      "date": "2027-05-09",
+      "type": "official",
+      "start": "13:00",
+      "end": "16:00",
+      "status": "planned",
+      "venue": "サンプル会場",
+      "note": "",
+      "revision": 0,
+      "slots": [
+        {
+          "id": "S0",
+          "role": "match",
+          "family": "",
+          "points": null
+        },
+        {
+          "id": "S1",
+          "role": "match",
+          "family": "",
+          "points": null
+        },
+        {
+          "id": "S2",
+          "role": "referee",
+          "family": "",
+          "points": null
+        }
+      ]
+    },
+    {
+      "id": "E20",
+      "date": "2027-05-12",
+      "type": "weekday",
+      "start": "16:00",
+      "end": "18:00",
+      "status": "planned",
+      "venue": "サンプル会場",
+      "note": "",
+      "revision": 0,
+      "slots": [
+        {
+          "id": "S0",
+          "role": "practice",
+          "family": "",
+          "points": null
+        }
+      ]
+    },
+    {
+      "id": "E21",
+      "date": "2027-05-15",
+      "type": "practice",
+      "start": "09:00",
+      "end": "12:00",
+      "status": "planned",
+      "venue": "サンプル会場",
+      "note": "",
+      "revision": 0,
+      "slots": [
+        {
+          "id": "S0",
+          "role": "practice",
+          "family": "",
+          "points": null
+        }
+      ]
+    },
+    {
+      "id": "E22",
+      "date": "2027-05-16",
+      "type": "match",
+      "start": "13:00",
+      "end": "16:00",
+      "status": "planned",
+      "venue": "サンプル会場",
+      "note": "",
+      "revision": 0,
+      "slots": [
+        {
+          "id": "S0",
+          "role": "match",
+          "family": "",
+          "points": null
+        },
+        {
+          "id": "S1",
+          "role": "match",
+          "family": "",
+          "points": null
+        },
+        {
+          "id": "S2",
+          "role": "referee",
+          "family": "",
+          "points": null
+        }
+      ]
+    },
+    {
+      "id": "E23",
+      "date": "2027-05-22",
+      "type": "practice",
+      "start": "09:00",
+      "end": "12:00",
+      "status": "draft",
+      "venue": "サンプル会場",
+      "note": "",
+      "revision": 0,
+      "slots": [
+        {
+          "id": "S0",
+          "role": "practice",
+          "family": "",
+          "points": null
+        }
+      ]
+    },
+    {
+      "id": "E24",
+      "date": "2027-05-23",
+      "type": "official",
+      "start": "09:00",
+      "end": "12:00",
+      "status": "draft",
+      "venue": "サンプル会場",
+      "note": "",
+      "revision": 0,
+      "slots": [
+        {
+          "id": "S0",
+          "role": "match",
+          "family": "",
+          "points": null
+        },
+        {
+          "id": "S1",
+          "role": "match",
+          "family": "",
+          "points": null
+        },
+        {
+          "id": "S2",
+          "role": "referee",
+          "family": "",
+          "points": null
+        }
+      ]
+    },
+    {
+      "id": "E25",
+      "date": "2027-05-29",
+      "type": "practice",
+      "start": "09:00",
+      "end": "12:00",
+      "status": "draft",
+      "venue": "サンプル会場",
+      "note": "",
+      "revision": 0,
+      "slots": [
+        {
+          "id": "S0",
+          "role": "practice",
+          "family": "",
+          "points": null
+        }
+      ]
+    },
+    {
+      "id": "E26",
+      "date": "2027-05-30",
+      "type": "match",
+      "start": "13:00",
+      "end": "16:00",
+      "status": "draft",
+      "venue": "サンプル会場",
+      "note": "",
+      "revision": 0,
+      "slots": [
+        {
+          "id": "S0",
+          "role": "match",
+          "family": "",
+          "points": null
+        },
+        {
+          "id": "S1",
+          "role": "match",
+          "family": "",
+          "points": null
+        },
+        {
+          "id": "S2",
+          "role": "referee",
+          "family": "",
+          "points": null
+        }
+      ]
+    }
+  ],
+  "history": [
+    {
+      "at": "2027-04-14T12:00:00+09:00",
+      "text": "サンプル：4/18 公式戦を追加"
+    },
+    {
+      "at": "2027-04-10T08:00:00+09:00",
+      "text": "サンプル：4/10 練習を雨天中止"
+    }
+  ]
+}
