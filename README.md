@@ -1,0 +1,1 @@
+# sports-shift-manager
