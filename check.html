@@ -1,6 +1,6 @@
 <!doctype html><meta charset=utf-8><meta name="robots" content="noindex,nofollow,noarchive"><title>Shift Manager QA</title>
 <button id="run">架空データでテスト開始</button>
-<pre id="result"></pre><iframe src="index.html" width="375" height="812"></iframe>
+<pre id="result"></pre><iframe src="index.html?v=0.1.2" width="375" height="812"></iframe>
 <script>
 const frame=document.querySelector('iframe'),log=x=>result.textContent+=x+'\n'
 run.onclick=async()=>{
@@ -59,6 +59,6 @@ run.onclick=async()=>{
  act('reset');check(data().events.length===26,'reset')
  log(width+' PASS')
  }
- }catch(e){log(e.stack||e)}finally{localStorage.removeItem("shift-manager-demo-v01");run.disabled=false;frame.src='index.html'}
+ }catch(e){log(e.stack||e)}finally{localStorage.removeItem("shift-manager-demo-v01");run.disabled=false;frame.src='index.html?v=0.1.2'}
 }
 </script>
