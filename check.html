@@ -1,6 +1,6 @@
 <!doctype html><meta charset=utf-8><meta name="robots" content="noindex,nofollow,noarchive"><title>Shift Manager QA</title>
 <button id="run">架空データでテスト開始</button>
-<pre id="result"></pre><iframe src="index.html?v=0.1.2" width="375" height="812"></iframe>
+<pre id="result"></pre><iframe src="index.html?v=0.2.0" width="375" height="812"></iframe>
 <script>
 const frame=document.querySelector('iframe'),log=x=>result.textContent+=x+'\n'
 run.onclick=async()=>{
@@ -8,7 +8,7 @@ run.onclick=async()=>{
  run.disabled=true
  try{
  const seed=await (await fetch('sample-data.json')).json()
- for(const width of [375,390,1366]){
+ for(const width of [320,375,390,402,1366]){
  frame.width=width
  const w=frame.contentWindow,q=s=>w.document.querySelector(s),click=s=>q(s).click(),tab=t=>click('[data-tab="'+t+'"]'),act=(a,extra='')=>click('[data-act="'+a+'"]'+extra)
  const data=()=>JSON.parse(w.localStorage.getItem('shift-manager-demo-v01')),check=(x,m)=>{if(!x)throw Error(m)}
@@ -18,6 +18,14 @@ run.onclick=async()=>{
  for(const t of ['settings','analysis','events','shifts','home']){
  tab(t);check(w.document.documentElement.scrollWidth<=width,t+' overflow')
  }
+ const checkLayout=(first,last)=>{
+ const a=q(first).getBoundingClientRect(),b=q(last).getBoundingClientRect()
+ check(a.right+8<=b.left||a.bottom+8<=b.top,'input overlap '+first)
+ check(q('#modal').scrollWidth<=q('#modal').clientWidth,'dialog overflow')
+ }
+ act('new');checkLayout('[name=start]','[name=end]')
+ check(Math.abs(q('[name=date]').getBoundingClientRect().right-q('[name=venue]').getBoundingClientRect().right)<2,'date width')
+ act('close');tab('settings');act('family');checkLayout('[name=joined]','[name=left]');act('close');tab('home')
  act('fill-week')
  const event=id=>data().events.find(e=>e.id===id)
  check(event('E7').slots[0].family==='F05'&&event('E8').slots.every(s=>s.family)&&event('E10').slots.every(s=>s.family),'week')
@@ -44,9 +52,23 @@ run.onclick=async()=>{
  check(data().events.length===27,'add')
  act('close');tab('analysis');check(w.document.querySelectorAll('.chartline').length>=20,'chart')
  const before=JSON.stringify(data())
+ tab('settings')
+ q('#team-name').value='TEST FC'
+ const canvas=w.document.createElement('canvas')
+ canvas.width=canvas.height=16
+ canvas.getContext('2d').fillRect(0,0,16,16)
+ const dt=new w.DataTransfer()
+ dt.items.add(new w.File([await new Promise(r=>canvas.toBlob(r))],'test.png',{type:'image/png'}))
+ const input=q('#team-file')
+ input.files=dt.files
+ await input.onchange()
+ click('#team-form [type=submit]')
+ check(q('.logo img')&&q('.brand strong').textContent==='TEST FC','team logo')
  await new Promise(resolve=>{frame.onload=resolve;w.location.reload()})
- check(w.document.body.innerText.includes('Shift Manager')&&JSON.stringify(data())===before,'reload')
+ check(q('.logo img')&&q('.brand strong').textContent==='TEST FC'&&JSON.stringify(data())===before,'reload')
  w.confirm=()=>true;tab('settings')
+ q('#team-name').value='';click('#remove-logo');click('#team-form [type=submit]')
+ check(!q('.logo img')&&q('.brand strong').textContent==='Shift Manager','reset brand')
  for(const a of ['csv','export']){
  let blob
  const save=w.URL.createObjectURL
@@ -59,6 +81,6 @@ run.onclick=async()=>{
  act('reset');check(data().events.length===26,'reset')
  log(width+' PASS')
  }
- }catch(e){log(e.stack||e)}finally{localStorage.removeItem("shift-manager-demo-v01");run.disabled=false;frame.src='index.html?v=0.1.2'}
+ }catch(e){log(e.stack||e)}finally{localStorage.removeItem('shift-manager-brand-v1');localStorage.removeItem("shift-manager-demo-v01");run.disabled=false;frame.src='index.html?v=0.2.0'}
 }
 </script>
