@@ -1,6 +1,6 @@
 <!doctype html><meta charset=utf-8><meta name="robots" content="noindex,nofollow,noarchive"><title>Shift Manager QA</title>
 <button id="run">架空データでテスト開始</button>
-<pre id="result"></pre><iframe src="index.html?v=0.3.2&qa=1" width="375" height="812"></iframe>
+<pre id="result"></pre><iframe src="index.html?v=0.3.3&qa=1" width="375" height="812"></iframe>
 <script>
 const frame=document.querySelector('iframe'),log=x=>result.textContent+=x+'\n'
 run.onclick=async()=>{
@@ -8,7 +8,7 @@ run.onclick=async()=>{
  result.textContent=''
  run.disabled=true
  try{
- const seed=await (await fetch('sample-data.json?v=0.3.2')).json()
+ const seed=await (await fetch('sample-data.json?v=0.3.3')).json()
  for(const width of [320,375,390,402,1366]){
  frame.width=width
  const w=frame.contentWindow,q=s=>w.document.querySelector(s),click=s=>q(s).click(),tab=t=>click('[data-tab="'+t+'"]'),act=(a,extra='')=>click('[data-act="'+a+'"]'+extra)
@@ -40,6 +40,23 @@ run.onclick=async()=>{
  act('next-week');act('base-week');check(snapshot===JSON.stringify(data()),'navigation changed data')
  tab('events');act('detail','[data-id=E75]')
  check(!q('[data-act=confirm-event]')&&event('E75').status==='confirmed','automatic decision')
+ const stored=JSON.stringify(data())
+ const requests=()=>[...w.document.querySelectorAll('#modal [data-act=request]')]
+ check(requests().length===3&&q('#modal').scrollWidth<=q('#modal').clientWidth,'request layout')
+ for(const i of [0,2]){
+ requests()[i].click()
+ const field=q('#request-body'),recipient=data().families.find(f=>f.id===event('E75').slots[i].family)
+ check(field.value.startsWith(recipient.name+'さん')&&field.value.includes(i?'審判':'試合当番')&&field.value.includes('12/20')&&field.value.includes('会場 A'),'recipient and role')
+ let copied=''
+ Object.defineProperty(w.navigator,'clipboard',{configurable:true,value:{writeText:async t=>{copied=t}}})
+ field.value+=' QA';act('request-copy');await Promise.resolve()
+ check(copied===field.value&&JSON.stringify(data())===stored,'copy only')
+ Object.defineProperty(w.navigator,'clipboard',{configurable:true,value:{writeText:async()=>{throw Error('denied')}}})
+ act('request-copy');await new Promise(resolve=>setTimeout(resolve,0))
+ check(q('#request-status').textContent.includes('長押し')&&field.value===copied,'manual fallback')
+ delete w.navigator.clipboard
+ click('#modal [data-act=detail]')
+ }
  const old=event('E75').slots[0].family
  act('pick')
  const eligible=[...w.document.querySelectorAll('#modal [data-act=choose]:enabled')].filter(b=>b.dataset.family)
@@ -50,6 +67,7 @@ run.onclick=async()=>{
  act('choose',':enabled:not([data-family="'+old+'"])')
  check(event('E75').status==='confirmed'&&event('E75').slots[0].family!==old,'swap')
  check(q('#modal .flag'),'last-minute notice')
+ requests()[0].click();check(q('#request-body').value.includes('代わって'),'swap message');click('#modal [data-act=detail]')
  act('close')
  const stats=w.statistics()
  check(stats.F01.target===stats.F03.target&&stats.F01.target>stats.F20.target,'equal targets')
@@ -105,6 +123,6 @@ run.onclick=async()=>{
  act('reset');check(data().events.length===seed.events.length,'reset')
  log(width+' PASS')
  }
- }catch(e){log(e.stack||e)}finally{localStorage.removeItem('shift-manager-brand-v1__qa');localStorage.removeItem("shift-manager-demo-fy26__qa");run.disabled=false;frame.src='index.html?v=0.3.2&qa=1'}
+ }catch(e){log(e.stack||e)}finally{localStorage.removeItem('shift-manager-brand-v1__qa');localStorage.removeItem("shift-manager-demo-fy26__qa");run.disabled=false;frame.src='index.html?v=0.3.3&qa=1'}
 }
 </script>

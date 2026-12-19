@@ -127,10 +127,15 @@ input::-webkit-date-and-time-value{height:22px;line-height:22px;display:flex;ali
 .periods{grid-template-columns:44px minmax(0,1fr) 44px;gap:7px}
 .periods #year{grid-column:1/-1}
 .controls select{width:60%}}
+.slot.row{gap:6px}.slot.row>div{flex:1;min-width:0;overflow-wrap:anywhere}.slot.row button{flex:none;font-size:13px;min-height:44px}
+.slot.row [data-act=request]{background:#edf3fc;color:#244778;border:1px solid #cad8ec}
+#request-body{display:block;width:100%;height:clamp(145px,40dvh,330px);font:inherit;font-size:16px;line-height:1.6;color:var(--ink);padding:12px;border:1px solid #c7d1e0;border-radius:10px;resize:vertical}
+.request-title{font-weight:700;margin:10px 0}
+#request-status{margin:10px 0;line-height:1.6}
 </style></head><body><header><div class="wrap"><div class="brand"><div class="logo"></div><div><strong>Shift Manager</strong><div class="small">架空データ専用・個人情報禁止</div></div></div><div class="demo">DEMO</div></div></header><main id="main"></main><nav class="nav" id="nav"></nav><dialog id="modal"></dialog><div id="toast" class="toast" role="status"></div><script>
 'use strict';
 function qaSuffix(){return new URLSearchParams(location.search).get('qa')==='1'?'__qa':''}
-const VERSION='0.3.2', KEY='shift-manager-demo-fy26'+qaSuffix(), roles=['practice','match','referee'], labels={practice:'練習当番',match:'試合当番',referee:'審判'}, types={practice:'通常練習',weekday:'平日練習',match:'練習試合',official:'公式戦',cup:'招待大会'}, states={draft:'仮予定',planned:'未割当',confirmed:'割当済',done:'実施済',cancelled:'中止'};
+const VERSION='0.3.3', KEY='shift-manager-demo-fy26'+qaSuffix(), roles=['practice','match','referee'], labels={practice:'練習当番',match:'試合当番',referee:'審判'}, types={practice:'通常練習',weekday:'平日練習',match:'練習試合',official:'公式戦',cup:'招待大会'}, states={draft:'仮予定',planned:'未割当',confirmed:'割当済',done:'実施済',cancelled:'中止'};
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); const uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2); const clone=o=>JSON.parse(JSON.stringify(o)); const fmt=n=>Number(n).toFixed(1); const weekday=d=>new Date(d+'T12:00:00').getDay();const daytxt=d=>`${Number(d.slice(5,7))}/${Number(d.slice(8,10))}（${'日月火水木金土'[weekday(d)]}）`;const isHoliday=d=>['2026-04-29','2026-05-03','2026-05-04','2026-05-05','2026-05-06','2026-07-20','2026-08-11','2026-09-21','2026-09-22','2026-09-23','2026-10-12','2026-11-03','2026-11-23','2027-01-01','2027-01-11','2027-02-11','2027-02-23','2027-03-21','2027-03-22','2027-04-29','2027-05-03','2027-05-04','2027-05-05'].includes(d);const isWeekday=d=>weekday(d)>0&&weekday(d)<6&&!isHoliday(d);
 function seed(){let families=Array.from({length:20},(_,i)=>{let id=i+1;return{id:'F'+String(id).padStart(2,'0'),name:['佐藤','鈴木','高橋','田中','伊藤','渡辺','山本','中村','小林','加藤','吉田','山口','松本','井上','木村','林','清水','斎藤','森','池田'][i],ref:[1,2,4,6,8,10,12,14,16,18].includes(id),exempt:[3,6,11,16].includes(id),ng:['','weekday','weekday','sunAM','weekday','weekday','satAM','','weekday','sat','weekday','weekday','sunPM','','weekday','satPM','weekday','weekday','','weekday'][i],status:'active',joined:id===20?'2026-10-01':'2026-04-01',left:'',unavailable:[]}});let settings={practice:1,match:1,referee:1.5,threshold:0.5,practiceCount:1,matchCount:2,refereeCount:1};let events=[];const add=(date,type,start,end,status,assign=[],venue='サンプル会場',extra='')=>{let rr=['practice','weekday'].includes(type)?['practice']:['match','match','referee'];events.push({id:'E'+(events.length+1),date,type,start,end,status,venue,note:extra,revision:0,slots:rr.map((role,i)=>({id:'S'+i,role,family:assign[i]?'F'+String(assign[i]).padStart(2,'0'):'',points:status==='done'&&assign[i]?settings[role]:null}))})};
 add("2026-04-01", "weekday", "16:00", "18:00", "done", [1], "サンプル会場", "");
@@ -505,12 +510,38 @@ function homeView(){
  ${week.map(e=>`<div class="familyrow row"><div><b>${titleOf(e)}</b><div class="small">${e.start}〜${e.end} · ${esc(e.venue)}</div>${stateTag(e)} ${e.slots.filter(s=>s.family).map(s=>esc(name(s.family))).join('・')}</div>${btn(e,'detail','詳細')}</div>`).join('')||'<p class="note">この週の活動予定はありません。</p>'}</section>
  <section class="card"><div class="row"><h2>負担バランス</h2><button class="ghost" data-tab="analysis">全家庭を見る →</button></div><small>全期間 · 目安との差が大きい順</small>${chart(fs.slice(0,5),m)}</section>`
 }
+function requestText(e,s){
+ const role=labels[s.role]
+ const intro=s.swapped?'急なお願いで恐縮ですが、下記の活動で'+role+'を代わっていただくことは可能でしょうか？':'直前のご連絡となりすみません。下記の活動で'+role+'をお願いできますでしょうか？'
+ return [name(s.family)+'さん、お疲れさまです！',intro,'',daytxt(e.date)+' '+e.start+'〜'+e.end+'　'+types[e.type],'会場　'+(e.venue.trim()||'未定'),'','ご都合が合わない場合は、遠慮なくお知らせください。','よろしくお願いします！'].join('\n')
+}
+function requestPreview(e,s){
+ if(!s||!reminder(e,s)||!findFamily(s.family))return
+ const who=name(s.family)+'さん'
+ show(head(s.swapped?'交代のお願い':'直前のお願い')+`<p class="request-title">${esc(who)} · ${labels[s.role]}</p>
+ <textarea aria-label="依頼文" id="request-body">${esc(requestText(e,s))}</textarea>
+ <p class="small" id="request-status" role="status">文面はここで編集できます。コピー後にご自身で送信してください。</p>
+ <button class="primary full" data-act="request-copy">依頼文をコピー</button>
+ ${btn(e,'detail','詳細に戻る','secondary full')}`)
+}
+async function copyRequest(){
+ const field=document.getElementById('request-body'),status=document.getElementById('request-status')
+ if(!field.value.trim()){status.textContent='依頼文を入力してください。';return}
+ try{
+  await navigator.clipboard.writeText(field.value)
+  status.textContent='コピーしました。送信先を確認して貼り付けてください。'
+ }catch{
+  field.focus();field.select();field.setSelectionRange(0,field.value.length)
+  status.textContent='自動コピーができませんでした。文面を長押ししてコピーしてください。'
+ }
+}
 function detail(e){
  const live=openEvent(e)
  show(head(titleOf(e))+`<div class="row"><small>${e.start}〜${e.end} · ${esc(e.venue)}</small>${stateTag(e)}</div>
  ${e.note?`<p>${esc(e.note)}</p>`:''}
  ${eventAlerts(e,true)}
  ${e.slots.map(s=>`<div class="slot row"><div><div class="small">${labels[s.role]}</div><b>${esc(name(s.family))}</b> ${e.status==='done'?fmt(s.points||0)+' pt':''}</div>
+ ${reminder(e,s)&&findFamily(s.family)?`<button class="secondary" data-act="request" data-id="${e.id}" data-slot="${s.id}" aria-label="${esc(name(s.family))}さんの依頼文">依頼文</button>`:''}
  ${live?`<button class="secondary" data-act="pick" data-id="${e.id}" data-slot="${s.id}">${s.family?'交代':'選択'}</button>`:''}</div>`).join('')}
  ${warnings(e).length?`<div class="notice">担当条件を確認 · ${esc(warnings(e).join('、'))}</div>`:''}
  ${live&&missing(e)?btn(e,'fill-detail','この活動の空き枠を自動割振','primary full'):''}
@@ -544,7 +575,7 @@ function eventForm(e){let x=e||{date:today(),type:'practice',start:'09:00',end:'
 function familyForm(f){let x=f||{name:'',ref:false,exempt:false,ng:'',status:'active',joined:today(),left:'',unavailable:[]};show(head(f?'家庭情報を編集':'家庭を追加')+`<form id="family-form" data-id="${f?.id||''}"><label>表示名（架空名のみ）<input name="name" required maxlength="30" value="${esc(x.name)}"></label><label>ふりがな（五十音順用）<input name="kana" maxlength="50" value="${esc(reading(x))}"></label><label><input name="ref"  type="checkbox" ${x.ref?'checked':''}>審判資格あり</label><label><input name="exempt" type="checkbox" ${x.exempt?'checked':''}>試合当番免除</label><label>曜日・時間条件<select name="ng">${['','weekday','sat','satAM','satPM','sunAM','sunPM'].map(v=>`<option value="${v}" ${v===x.ng?'selected':''}>${ngText(v)}</option>`).join('')}</select></label><label>在籍状況<select name="status">${[['active','在籍'],['paused','休部'],['left','退団']].map(([v,t])=>`<option value="${v}" ${v===x.status?'selected':''}>${t}</option>`).join('')}</select></label><div class="formgrid membership"><label>入団日<input name="joined" type="date" required value="${esc(x.joined)}"></label><label>終了日（任意）<input name="left" type="date" value="${esc(x.left)}"></label></div><label>対応不可日（YYYY-MM-DD、カンマ区切り）<input name="unavailable" value="${esc(x.unavailable.join(','))}"></label><button class="primary full" type="submit">保存</button></form>`)}
 function download(filename,data,type){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}function csvVal(v){let s=String(v??'');if(/^[=+@-]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}function csv(){return '\ufeff'+[['日付','開始','終了','活動','会場','状態','担当区分','家庭ID','家庭名','実績pt'],...sorted().flatMap(e=>e.slots.map(s=>[e.date,e.start,e.end,types[e.type],e.venue,states[e.status],labels[s.role],s.family,s.family?name(s.family):'',e.status==='cancelled'?0:s.points??'']))].map(r=>r.map(csvVal).join(',')).join('\r\n')}
 function copyText(e){return `${daytxt(e.date)} ${types[e.type]}\n${e.start}〜${e.end} ${e.venue}\n${states[e.status]}\n`+roles.filter(r=>e.slots.some(s=>s.role===r)).map(r=>labels[r]+'：'+e.slots.filter(s=>s.role===r).map(s=>name(s.family)).join('・')).join('\n')}
-document.addEventListener('click',async ev=>{let b=ev.target.closest('button');if(!b||b.disabled)return;let d=b.dataset;if(d.tab){if(settle())persist('活動終了・実績反映');tab=d.tab;group='';filter='upcoming';render();window.scrollTo(0,0);return}if(d.filter){filter=d.filter;render();return}if(d.period){period=d.period;render();return}if(d.ff){familyFilter=d.ff;render();return}if(d.group){group=group===d.group?'':d.group;render();return}if(!d.act)return;let e=findEvent(d.id),s=e?.slots.find(s=>s.id===d.slot);switch(d.act){case'new':eventForm();break;case'edit':eventForm(e);break;case'close':close();tick();break;case'detail':detail(e);break;case'pick':pick(e,s);break;case'choose':if(!openEvent(e))return detail(e);if(d.family&&blocked(findFamily(d.family),e,s))return toast('条件に合わない家庭です');let old=name(s.family);assign(e,s,d.family);persist(`${daytxt(e.date)} ${labels[s.role]}：${old} → ${name(s.family)}`);detail(e);break;case'fill':fill([e.id]);break;case'fill-detail':fill([e.id]);detail(e);break;case'top':window.scrollTo(0,0);break
+document.addEventListener('click',async ev=>{let b=ev.target.closest('button');if(!b||b.disabled)return;let d=b.dataset;if(d.tab){if(settle())persist('活動終了・実績反映');tab=d.tab;group='';filter='upcoming';render();window.scrollTo(0,0);return}if(d.filter){filter=d.filter;render();return}if(d.period){period=d.period;render();return}if(d.ff){familyFilter=d.ff;render();return}if(d.group){group=group===d.group?'':d.group;render();return}if(!d.act)return;let e=findEvent(d.id),s=e?.slots.find(s=>s.id===d.slot);switch(d.act){case'new':eventForm();break;case'edit':eventForm(e);break;case'close':close();tick();break;case'detail':detail(e);break;case'request':requestPreview(e,s);break;case'request-copy':await copyRequest();break;case'pick':pick(e,s);break;case'choose':if(!openEvent(e))return detail(e);if(d.family&&blocked(findFamily(d.family),e,s))return toast('条件に合わない家庭です');let old=name(s.family);assign(e,s,d.family);persist(`${daytxt(e.date)} ${labels[s.role]}：${old} → ${name(s.family)}`);detail(e);break;case'fill':fill([e.id]);break;case'fill-detail':fill([e.id]);detail(e);break;case'top':window.scrollTo(0,0);break
 case'prev-week':case'next-week':case'base-week':
  weekStart=d.act==='base-week'?baseDay():plusDays(weekStart,d.act==='prev-week'?-7:7);render();break
 case'prev-month':case'next-month':period=months()[months().indexOf(period)+(d.act==='prev-month'?-1:1)]||'all';render();break
