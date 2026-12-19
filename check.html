@@ -1,6 +1,6 @@
 <!doctype html><meta charset=utf-8><meta name="robots" content="noindex,nofollow,noarchive"><title>Shift Manager QA</title>
 <button id="run">架空データでテスト開始</button>
-<pre id="result"></pre><iframe src="index.html?v=0.3.1&qa=1" width="375" height="812"></iframe>
+<pre id="result"></pre><iframe src="index.html?v=0.3.2&qa=1" width="375" height="812"></iframe>
 <script>
 const frame=document.querySelector('iframe'),log=x=>result.textContent+=x+'\n'
 run.onclick=async()=>{
@@ -8,7 +8,7 @@ run.onclick=async()=>{
  result.textContent=''
  run.disabled=true
  try{
- const seed=await (await fetch('sample-data.json?v=0.3.1')).json()
+ const seed=await (await fetch('sample-data.json?v=0.3.2')).json()
  for(const width of [320,375,390,402,1366]){
  frame.width=width
  const w=frame.contentWindow,q=s=>w.document.querySelector(s),click=s=>q(s).click(),tab=t=>click('[data-tab="'+t+'"]'),act=(a,extra='')=>click('[data-act="'+a+'"]'+extra)
@@ -32,6 +32,7 @@ run.onclick=async()=>{
  act('fill-all')
  const event=id=>data().events.find(e=>e.id===id)
  check(event('E74').slots[0].family==='F05'&&event('E75').slots.every(s=>s.family)&&event('E77').slots.every(s=>s.family),'week')
+ tab("shifts");const card=q("[data-act=detail][data-id=E75]").closest(".card");check(card.querySelectorAll(".flag").length===1&&card.querySelector(".flag").textContent.includes("個別連絡推奨 3名")&&!card.querySelector(".crew .flag"),"group alert");check(!card.querySelector(".crew").firstElementChild.getClientRects().length||card.querySelector(".crew").firstElementChild.offsetHeight<30,"role height");tab("home")
  check(q('[data-act=fill-all]').disabled&&q('.alloc').textContent.includes(40+'枠を割振済み'),'all slots')
  check(data().events.filter(e=>e.status==='confirmed').every(e=>!w.warnings(e).length),'constraints')
  check(event('E92').status==='draft','draft')
@@ -104,6 +105,6 @@ run.onclick=async()=>{
  act('reset');check(data().events.length===seed.events.length,'reset')
  log(width+' PASS')
  }
- }catch(e){log(e.stack||e)}finally{localStorage.removeItem('shift-manager-brand-v1__qa');localStorage.removeItem("shift-manager-demo-fy26__qa");run.disabled=false;frame.src='index.html?v=0.3.1&qa=1'}
+ }catch(e){log(e.stack||e)}finally{localStorage.removeItem('shift-manager-brand-v1__qa');localStorage.removeItem("shift-manager-demo-fy26__qa");run.disabled=false;frame.src='index.html?v=0.3.2&qa=1'}
 }
 </script>
