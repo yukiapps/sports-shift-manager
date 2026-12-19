@@ -1,6 +1,6 @@
 <!doctype html><meta charset=utf-8><meta name="robots" content="noindex,nofollow,noarchive"><title>Shift Manager QA</title>
 <button id="run">架空データでテスト開始</button>
-<pre id="result"></pre><iframe src="index.html?v=0.3.0&qa=1" width="375" height="812"></iframe>
+<pre id="result"></pre><iframe src="index.html?v=0.3.1&qa=1" width="375" height="812"></iframe>
 <script>
 const frame=document.querySelector('iframe'),log=x=>result.textContent+=x+'\n'
 run.onclick=async()=>{
@@ -8,11 +8,11 @@ run.onclick=async()=>{
  result.textContent=''
  run.disabled=true
  try{
- const seed=await (await fetch('sample-data.json')).json()
+ const seed=await (await fetch('sample-data.json?v=0.3.1')).json()
  for(const width of [320,375,390,402,1366]){
  frame.width=width
  const w=frame.contentWindow,q=s=>w.document.querySelector(s),click=s=>q(s).click(),tab=t=>click('[data-tab="'+t+'"]'),act=(a,extra='')=>click('[data-act="'+a+'"]'+extra)
- const data=()=>JSON.parse(w.localStorage.getItem('shift-manager-demo-v01__qa')),check=(x,m)=>{if(!x)throw Error(m)}
+ const data=()=>JSON.parse(w.localStorage.getItem('shift-manager-demo-fy26__qa')),check=(x,m)=>{if(!x)throw Error(m)}
  w.confirm=()=>true
  tab('settings');act('reset')
  check(JSON.stringify(data())===JSON.stringify(seed),'seed')
@@ -24,54 +24,56 @@ run.onclick=async()=>{
  check(a.right+8<=b.left||a.bottom+8<=b.top,'input overlap '+first)
  check(q('#modal').scrollWidth<=q('#modal').clientWidth,'dialog overflow')
  }
- act('new');checkLayout('[name=start]','[name=end]')
+ act('next-week');act('new');check(q('[name=date]').value==='2026-12-19','today')
+ check(w.getComputedStyle(q('#event-form button[type=submit]')).position==='static','save overlap')
+ checkLayout('[name=start]','[name=end]')
  check(Math.abs(q('[name=date]').getBoundingClientRect().right-q('[name=venue]').getBoundingClientRect().right)<2,'date width')
- act('close');tab('settings');act('family');checkLayout('[name=joined]','[name=left]');act('close');tab('home')
+ act('close');act('base-week');tab('settings');act('family');checkLayout('[name=joined]','[name=left]');act('close');tab('home')
  act('fill-all')
  const event=id=>data().events.find(e=>e.id===id)
- check(event('E7').slots[0].family==='F05'&&event('E8').slots.every(s=>s.family)&&event('E10').slots.every(s=>s.family),'week')
- check(q('[data-act=fill-all]').disabled&&q('.alloc').textContent.includes('26枠を割振済み'),'all slots')
+ check(event('E74').slots[0].family==='F05'&&event('E75').slots.every(s=>s.family)&&event('E77').slots.every(s=>s.family),'week')
+ check(q('[data-act=fill-all]').disabled&&q('.alloc').textContent.includes(40+'枠を割振済み'),'all slots')
  check(data().events.filter(e=>e.status==='confirmed').every(e=>!w.warnings(e).length),'constraints')
- check(event('E12').status==='draft','draft')
+ check(event('E92').status==='draft','draft')
  const snapshot=JSON.stringify(data())
  act('next-week');act('base-week');check(snapshot===JSON.stringify(data()),'navigation changed data')
- tab('events');act('detail','[data-id=E8]')
- check(!q('[data-act=confirm-event]')&&event('E8').status==='confirmed','automatic decision')
- const old=event('E8').slots[0].family
+ tab('events');act('detail','[data-id=E75]')
+ check(!q('[data-act=confirm-event]')&&event('E75').status==='confirmed','automatic decision')
+ const old=event('E75').slots[0].family
  act('pick')
  const eligible=[...w.document.querySelectorAll('#modal [data-act=choose]:enabled')].filter(b=>b.dataset.family)
  check(eligible.length>0&&eligible[0].closest('.suggest')&&eligible.every(b=>b.dataset.family!==old),'recommendation')
- const gap=b=>Math.min(...data().events.filter(e=>!['cancelled','draft'].includes(e.status)&&e.slots.some(s=>s.family===b.dataset.family)).map(e=>Math.abs(Date.parse(e.date)-Date.parse(event('E8').date))))
+ const gap=b=>Math.min(...data().events.filter(e=>!['cancelled','draft'].includes(e.status)&&e.slots.some(s=>s.family===b.dataset.family)).map(e=>Math.abs(Date.parse(e.date)-Date.parse(event('E75').date))))
  check(eligible.every((b,i)=>!i||gap(eligible[i-1])>=gap(b)),'spacing')
  check(q('#modal').scrollWidth<=q('#modal').clientWidth,'candidate layout')
  act('choose',':enabled:not([data-family="'+old+'"])')
- check(event('E8').status==='confirmed'&&event('E8').slots[0].family!==old,'swap')
+ check(event('E75').status==='confirmed'&&event('E75').slots[0].family!==old,'swap')
  check(q('#modal .flag'),'last-minute notice')
  act('close')
  const stats=w.statistics()
  check(stats.F01.target===stats.F03.target&&stats.F01.target>stats.F20.target,'equal targets')
  check(Math.abs(Object.values(stats).reduce((sum,a)=>sum+a.actual+a.planned-a.target,0))<1e-7,'totals')
- w.settle('2027-04-18T12:00');w.persist('QA')
- check(event('E8').status==='done'&&event('E8').slots[2].points===1.5,'complete')
- tab('events');click('[data-filter=past]');act('detail','[data-id=E7]');act('cancel');act('close')
- tab('home');check(event('E7').contactPending&&q('.contact'),'alert')
+ w.settle('2026-12-20T12:00');w.persist('QA')
+ check(event('E75').status==='done'&&event('E75').slots[2].points===1.5,'complete')
+ tab('events');click('[data-filter=past]');act('detail','[data-id=E74]');act('cancel');act('close')
+ tab('home');check(event('E74').contactPending&&q('.contact'),'alert')
  check(w.statistics().F05.actual===stats.F05.actual,'cancel excludes points')
  act('contacted');check(!q('.contact'),'clear alert')
- tab('events');click('[data-filter=past]');act('detail','[data-id=E7]');act('restore')
- check(event('E7').status==='done','restore')
+ tab('events');click('[data-filter=past]');act('detail','[data-id=E74]');act('restore')
+ check(event('E74').status==='done','restore')
  act('close')
  act('new');q('[name=venue]').value='QA';click('#event-form button[type=submit]')
- check(data().events.length===27,'add')
+ check(data().events.length===seed.events.length+1,'add')
  act('close');tab('analysis');check(w.document.querySelectorAll('.burden').length===20,'chart')
  check(q('.buckets').children.length===3,'three groups')
  const k=q('.buckets button b').textContent
  click('[data-group=low]');check(w.document.querySelectorAll('.burden').length===+k,'filter')
  click('[data-group=low]');click('.burden summary');check(q('.burden').open,'details')
- for(const [id,value] of [['year','2027'],['period','2027-04'],['order','name'],['order','ref'],['order','high']]){
+ for(const [id,value] of [['year','2026'],['period','2026-04'],['order','name'],['order','ref'],['order','high']]){
  const select=q('#'+id);select.value=value;select.dispatchEvent(new w.Event('change',{bubbles:true}));check(q('#'+id).value===value,id)
  }
- act('next-month');check(q('#period').value==='2027-05','next month')
- act('prev-month');check(q('#period').value==='2027-04','prev month')
+ act('next-month');check(q('#period').value==='2026-05','next month')
+ act('prev-month');check(q('#period').value==='2026-04','prev month')
  const before=JSON.stringify(data())
  tab('settings')
  q('#team-name').value='TEST FC'
@@ -99,9 +101,9 @@ run.onclick=async()=>{
  const content=await blob.text()
  check(a==='csv'?content.includes('QA'):JSON.stringify(JSON.parse(content))===before,a)
  }
- act('reset');check(data().events.length===26,'reset')
+ act('reset');check(data().events.length===seed.events.length,'reset')
  log(width+' PASS')
  }
- }catch(e){log(e.stack||e)}finally{localStorage.removeItem('shift-manager-brand-v1__qa');localStorage.removeItem("shift-manager-demo-v01__qa");run.disabled=false;frame.src='index.html?v=0.3.0&qa=1'}
+ }catch(e){log(e.stack||e)}finally{localStorage.removeItem('shift-manager-brand-v1__qa');localStorage.removeItem("shift-manager-demo-fy26__qa");run.disabled=false;frame.src='index.html?v=0.3.1&qa=1'}
 }
 </script>
