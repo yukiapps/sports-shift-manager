@@ -63,15 +63,53 @@ form button[type=submit]{position:sticky;bottom:0;box-shadow:0 10px white,0 -6px
 @media(max-width:360px){dialog{--pad:13px}.counts label{font-size:11px}.card{padding:12px}.brand .small{font-size:10px}.demo{font-size:9px}.brand strong{font-size:16px}.weekbox .row strong{font-size:14px}.topline h1{font-size:20px}}
 @media(max-width:349px){.times,.membership{grid-template-columns:1fr;row-gap:10px}.metrics .small{font-size:10px}}
 @media(min-width:700px){main{padding-top:25px}.metrics .num{font-size:32px}.card{padding:22px}.nav button{padding:12px 0 6px}.weekbox .primary{max-width:470px;display:block;margin:12px auto}.weekbox .row{max-width:470px;margin:auto}}
-</style></head><body><header><div class="wrap"><div class="brand"><div class="logo"></div><div><strong>Shift Manager</strong><div class="small">架空データ専用・個人情報禁止</div></div></div><div class="demo">DEMO 0.2.0</div></div></header><main id="main"></main><nav class="nav" id="nav"></nav><dialog id="modal"></dialog><div id="toast" class="toast" role="status"></div><script>
+.small,small,.note,.legend{font-size:13px}
+button:disabled{opacity:.45;cursor:default}
+.periods,.buckets{display:grid;gap:7px;margin:14px 0 10px;align-items:center}
+.periods{grid-template-columns:1fr 40px 1.18fr 40px}
+.periods select,.controls select{padding:4px;font-size:14px;margin:0;background:white;height:44px;border:1px solid #cbd5e2}
+.periods button{padding:0;font-size:22px}
+.buckets{grid-template-columns:repeat(3,minmax(0,1fr))}
+.buckets button{border:1px solid #d6dfeb;background:white;color:#40526c;font-size:13px;padding:12px 0 9px;border-radius:13px}
+.buckets span{display:block;margin-top:3px;font-size:12px}
+.buckets b{font-size:25px}
+.buckets button[aria-pressed=true]{background:#edf3fa;border-color:#526d94;box-shadow:inset 0 0 0 1px #526d94}
+.low b,.delta.low{color:#285d94}.high b,.delta.high{color:#9c511b}.mid b,.delta.mid{color:#58667b}
+.controls{margin-bottom:12px}.controls select{width:55%}
+.actual{background:#526d94}.forecast{background:#b8cbe2}
+.legend{gap:10px;align-items:center;margin:12px 0}
+.burden{border-top:1px solid #e8edf3}
+.burden summary{list-style:none;cursor:pointer;padding:13px 0}
+.burden summary::-webkit-details-marker{display:none}
+.line,.track,.breakdown{display:flex;align-items:center}
+.line b{min-width:0;flex:1}.line b:after{content:'⌄';color:#627492;font-size:13px;margin-left:6px}
+.burden[open] .line b:after{content:'⌃'}
+.line strong{font-size:14px}.delta{font-size:13px;text-align:right;min-width:73px;font-weight:600}
+.track{position:relative;margin:10px 2px 9px;background:#edf1f6;height:10px;border-radius:5px}
+.track i{height:100%}.track i:first-child{border-radius:5px 0 0 5px}
+.track .mark{position:absolute;height:16px;width:2px;background:#526071;top:-3px;transform:translateX(-1px)}
+.breakdown{justify-content:space-between;font-size:12px;color:#50617a}
+.burden .note{margin-bottom:12px}
+.flag{display:inline-block;padding:3px 7px;font-size:12px;border-radius:6px;background:#fff4cd;color:#70500c}
+.urgent{color:#914219;background:#ffebda}.contact{border-left:4px solid #b64e48}
+.actions button{white-space:normal;min-width:96px}
+.month-title{margin-top:22px;color:#435b80;font-size:16px}
+.kind{font-size:11px;display:inline-block;margin-right:5px;color:#345a8b;background:#e9f0fa;padding:2px 5px;border-radius:5px}
+.kind.game{color:#704a1d;background:#fff1d6}
+.alloc .primary{background:var(--navy);color:white}
+.alertline{padding:10px 0;border-top:1px solid var(--line)}
+#top-link{display:block;margin:18px auto}
+@media(max-width:370px){.periods{grid-template-columns:1fr 34px 1.2fr 34px;gap:4px}.periods select{font-size:12px}.legend,.breakdown{font-size:11px}.buckets button{font-size:12px}.small{font-size:12px}}
+</style></head><body><header><div class="wrap"><div class="brand"><div class="logo"></div><div><strong>Shift Manager</strong><div class="small">架空データ専用・個人情報禁止</div></div></div><div class="demo">DEMO</div></div></header><main id="main"></main><nav class="nav" id="nav"></nav><dialog id="modal"></dialog><div id="toast" class="toast" role="status"></div><script>
 'use strict';
-const VERSION='0.2.0', KEY='shift-manager-demo-v01', DEMO_DAY='2027-04-16', roles=['practice','match','referee'], labels={practice:'練習当番',match:'試合当番',referee:'審判'}, types={practice:'通常練習',weekday:'平日練習',match:'練習試合',official:'公式戦',cup:'招待大会'}, states={draft:'仮予定',planned:'募集中',confirmed:'確定',done:'実施済',cancelled:'中止'};
+function qaSuffix(){return new URLSearchParams(location.search).get('qa')==='1'?'__qa':''}
+const VERSION='0.3.0', KEY='shift-manager-demo-v01'+qaSuffix(), DEMO_DAY='2027-04-16', roles=['practice','match','referee'], labels={practice:'練習当番',match:'試合当番',referee:'審判'}, types={practice:'通常練習',weekday:'平日練習',match:'練習試合',official:'公式戦',cup:'招待大会'}, states={draft:'仮予定',planned:'未割当',confirmed:'割当済',done:'実施済',cancelled:'中止'};
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); const uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2); const clone=o=>JSON.parse(JSON.stringify(o)); const fmt=n=>Number(n).toFixed(1); const weekday=d=>new Date(d+'T12:00:00').getDay();const daytxt=d=>`${Number(d.slice(5,7))}/${Number(d.slice(8,10))}（${'日月火水木金土'[weekday(d)]}）`;const isHoliday=d=>['2027-04-29','2027-05-03','2027-05-04','2027-05-05'].includes(d);const isWeekday=d=>weekday(d)>0&&weekday(d)<6&&!isHoliday(d);
 function seed(){let families=Array.from({length:20},(_,i)=>{let id=i+1;return{id:'F'+String(id).padStart(2,'0'),name:['佐藤','鈴木','高橋','田中','伊藤','渡辺','山本','中村','小林','加藤','吉田','山口','松本','井上','木村','林','清水','斎藤','森','池田'][i],ref:[1,2,4,6,8,10,12,14,16,18].includes(id),exempt:[3,6,11,16].includes(id),ng:['','weekday','weekday','sunAM','weekday','weekday','satAM','','weekday','sat','weekday','weekday','sunPM','','weekday','satPM','weekday','weekday','','weekday'][i],status:'active',joined:id===20?'2027-04-10':'2027-04-01',left:'',unavailable:[]}});let settings={practice:1,match:1,referee:1.5,threshold:0.5,practiceCount:1,matchCount:2,refereeCount:1};let events=[];const add=(date,type,start,end,status,assign=[],venue='サンプル会場',extra='')=>{let rr=['practice','weekday'].includes(type)?['practice']:['match','match','referee'];events.push({id:'E'+(events.length+1),date,type,start,end,status,venue,note:extra,revision:0,slots:rr.map((role,i)=>({id:'S'+i,role,family:assign[i]?'F'+String(assign[i]).padStart(2,'0'):'',points:status==='done'&&assign[i]?settings[role]:null}))})};
 add('2027-04-03','practice','09:00','12:00','done',[1]);add('2027-04-04','match','13:00','16:00','done',[2,5,8]);add('2027-04-07','weekday','16:00','18:00','done',[1]);add('2027-04-10','practice','09:00','12:00','cancelled',[9],'サンプル会場','雨天中止');add('2027-04-11','official','08:30','12:30','done',[7,14,8]);add('2027-04-14','weekday','16:00','18:00','done',[1]);add('2027-04-17','practice','13:00','16:00','confirmed',[5]);add('2027-04-18','official','09:00','12:00','planned',[0,0,0],'会場 A','4日前に追加された想定');add('2027-04-18','match','14:00','17:00','planned',[],'会場 B');add('2027-04-21','weekday','16:00','18:00','planned',[]);add('2027-04-24','practice','09:00','12:00','confirmed',[13]);add('2027-04-25','official','09:00','12:00','draft',[],'未定','仮の時間');add('2027-04-29','cup','09:00','16:00','planned',[]);add('2027-05-01','practice','09:00','12:00','planned',[]);add('2027-05-02','match','09:00','12:00','planned',[],'会場 A');add('2027-05-02','match','09:00','12:00','planned',[],'会場 B','同時開催の想定');add('2027-05-05','practice','13:00','16:00','draft',[]);add('2027-05-08','practice','09:00','12:00','planned',[]);add('2027-05-09','official','13:00','16:00','planned',[]);add('2027-05-12','weekday','16:00','18:00','planned',[]);add('2027-05-15','practice','09:00','12:00','planned',[]);add('2027-05-16','match','13:00','16:00','planned',[]);add('2027-05-22','practice','09:00','12:00','draft',[]);add('2027-05-23','official','09:00','12:00','draft',[]);add('2027-05-29','practice','09:00','12:00','draft',[]);add('2027-05-30','match','13:00','16:00','draft',[]);return{schema:1,settings,families,events,history:[{at:'2027-04-14T12:00:00+09:00',text:'サンプル：4/18 公式戦を追加'},{at:'2027-04-10T08:00:00+09:00',text:'サンプル：4/10 練習を雨天中止'}]}}
 // Storage adapter: replace this boundary for authenticated cloud sharing. No network access in demo.
 const repository={load(){try{let s=JSON.parse(localStorage.getItem(KEY));if(s?.schema===1)return s}catch{}return seed()},save(s){try{localStorage.setItem(KEY,JSON.stringify(s));return true}catch{return false}}};let state=repository.load(),tab='home',filter='upcoming',period='all',familyFilter='all';const main=document.getElementById('main'),modal=document.getElementById('modal');let toastTimer,saveFailed=false;const notice=document.getElementById('toast');
-const profileKey='shift-manager-brand-v1'
+const profileKey='shift-manager-brand-v1'+qaSuffix()
 const jersey='<svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><path fill="#ffbc24" d="M13 3Q20 12 27 3L38 9 34 19 30 17V37H10V17L6 19 2 9Z"/><path fill="none" stroke="#101f40" stroke-width="2" d="M10 25H30M10 30H30M13 4Q20 16 27 4"/><path fill="#101f40" d="M22 14h5v5l-2.5 2-2.5-2z"/></svg>'
 const icons={home:'M3 10 12 3 21 10V21H15V14H9V21H3Z',events:'M3 5H21V21H3ZM7 3V7M17 3V7M3 10H21M8 15H10M14 15H16',shifts:'M3 7H20L16 3M21 17H4L8 21',analysis:'M4 20V11H7V20ZM11 20V4H14V20ZM18 20V8H21V20Z',settings:'M3 6H8M12 6H21M3 18H12M16 18H21M8 6a2 2 0 1 0 4 0a2 2 0 1 0-4 0M12 18a2 2 0 1 0 4 0a2 2 0 1 0-4 0'}
 let profile={name:'',logo:''}
@@ -128,46 +166,227 @@ function bindProfile(){
 }
 brand()
 
-function toast(msg){let t=document.getElementById('toast');if(saveFailed)msg='未保存です。JSONを出力してください';(modal.open?modal:document.body).append(t);t.textContent=msg;t.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.display='none',3000)}function persist(msg){weekResult="";if(msg)state.history.unshift({at:new Date().toISOString(),text:msg});saveFailed=!repository.save(state);if(saveFailed)toast('保存できません。JSONバックアップを利用してください');render()}function findEvent(id){return state.events.find(e=>e.id===id)}function findFamily(id){return state.families.find(f=>f.id===id)}function name(id){return findFamily(id)?.name||'未割当'}function active(f,d){return f.joined<=d&&(!f.left||f.left>=d)&&f.status==='active'}function blocked(f,e,s,st=state){if(!active(f,e.date))return '在籍対象外';if(s.role==='referee'&&!f.ref)return '審判資格なし';if(s.role==='match'&&f.exempt)return '試合当番免除';if(f.unavailable.includes(e.date))return '対応不可日';let w=weekday(e.date),am=e.start<'12:00',pm=e.end>'12:00';if(f.ng==='weekday'&&isWeekday(e.date)||f.ng==='sat'&&w===6||f.ng==='satAM'&&w===6&&am||f.ng==='satPM'&&w===6&&pm||f.ng==='sunAM'&&w===0&&am||f.ng==='sunPM'&&w===0&&pm)return '曜日・時間条件';if(st.events.some(x=>x.date===e.date&&x.status!=='cancelled'&&x.status!=='draft'&&x.start<e.end&&e.start<x.end&&x.slots.some(y=>y.family===f.id&&(x.id!==e.id||y.id!==s.id))))return '時間重複';return ''}
-function statistics(st=state,month='all'){let m=Object.fromEntries(st.families.map(f=>[f.id,{actual:0,planned:0,ref:0,target:0}]));let total=0;for(let e of st.events){if(e.status==='cancelled'||e.status==='draft'||month!=='all'&&!e.date.startsWith(month))continue;for(let s of e.slots){let pts=e.status==='done'?(s.points??0):st.settings[s.role];let f=m[s.family];if(f){if(e.status==='done'){f.actual+=pts;if(s.role==='referee')f.ref++}else f.planned+=pts}if(e.status!=='done'&&!s.family)continue;let eligible=st.families.filter(f=>!blocked(f,e,s,{...st,events:[]}));if(eligible.length){for(let f of eligible)m[f.id].target+=pts/eligible.length;total+=pts}}}return m}
-function candidates(e,s){let m=statistics();return state.families.map(f=>{let a=m[f.id],reason=blocked(f,e,s),same=state.events.some(x=>x.status!=='cancelled'&&x.status!=='draft'&&x.date===e.date&&x.slots.some(y=>y.family===f.id&&(x.id!==e.id||y.id!==s.id))),near=state.events.some(x=>x.status!=='cancelled'&&x.status!=='draft'&&Math.abs(new Date(x.date)-new Date(e.date))===86400000&&x.slots.some(y=>y.family===f.id));return{f,reason,score:a.actual+a.planned-a.target+(same?2:0)+(near?.4:0)}}).sort((a,b)=>Number(!!a.reason)-Number(!!b.reason)||a.score-b.score||a.f.id.localeCompare(b.f.id))}
-let weekStart=DEMO_DAY,weekResult=''
-function plusDays(d,n){return new Date(Date.parse(d)+n*86400000).toISOString().slice(0,10)}
-function inWeek(e){return e.date>=weekStart&&e.date<=plusDays(weekStart,6)}
-function weekly(){return pending().filter(inWeek)}
-function weekBox(){
- const events=weekly(),left=events.reduce((n,e)=>n+missing(e),0)
- const next=pending().find(e=>e.date>plusDays(weekStart,6)&&missing(e))
- const short=d=>Number(d.slice(5,7))+'/'+Number(d.slice(8))
- return `<div class="weekbox"><div class="row"><button class="secondary" data-act="prev-week">‹ 前週</button><strong>${short(weekStart)} 〜 ${short(plusDays(weekStart,6))}</strong><button class="secondary" data-act="next-week">翌週 ›</button></div>
- <div class="small" style="margin-top:8px">${events.length}件・空き ${left}枠（仮予定・中止・実施済を除く）</div>
- <button class="primary full" data-act="fill-week" ${left?'':'disabled'}>${left?'この7日間の空き'+left+'枠を自動割当':events.length?'この週の空き枠はありません':'対象の予定がありません'}</button>
- <div role="status" class="note">${weekResult||'割当済みの担当は維持します。'}</div>
- ${!left&&next?`<button class="secondary full" data-act="next-open">次の空き枠へ · ${daytxt(next.date)}</button>`:''}
- ${weekStart!==DEMO_DAY?'<button class="ghost" data-act="base-week">デモ基準週に戻る</button>':''}</div>`
+function toast(msg){let t=document.getElementById('toast');if(saveFailed)msg='未保存です。JSONを出力してください';(modal.open?modal:document.body).append(t);t.textContent=msg;t.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.display='none',3000)}function persist(msg){settle();weekResult="";if(msg)state.history.unshift({at:new Date().toISOString(),text:msg});saveFailed=!repository.save(state);if(saveFailed)toast('保存できません。JSONバックアップを利用してください');render()}function findEvent(id){return state.events.find(e=>e.id===id)}function findFamily(id){return state.families.find(f=>f.id===id)}function name(id){return findFamily(id)?.name||'未割当'}function active(f,d){return resident(f,d)}function blocked(f,e,s,st=state){if(!active(f,e.date))return '在籍対象外';if(s.role==='referee'&&!f.ref)return '審判資格なし';if(s.role==='match'&&f.exempt)return '試合当番免除';if(f.unavailable.includes(e.date))return '対応不可日';let w=weekday(e.date),am=e.start<'12:00',pm=e.end>'12:00';if(f.ng==='weekday'&&isWeekday(e.date)||f.ng==='sat'&&w===6||f.ng==='satAM'&&w===6&&am||f.ng==='satPM'&&w===6&&pm||f.ng==='sunAM'&&w===0&&am||f.ng==='sunPM'&&w===0&&pm)return '曜日・時間条件';if(st.events.some(x=>x.date===e.date&&x.status!=='cancelled'&&x.status!=='draft'&&x.start<e.end&&e.start<x.end&&x.slots.some(y=>y.family===f.id&&(x.id!==e.id||y.id!==s.id))))return '時間重複';return ''}
+const nowJP=()=>qaSuffix()?'2027-04-16T12:00':new Date(Date.now()+32400000).toISOString().slice(0,16)
+const today=()=>nowJP().slice(0,10)
+const plusDays=(d,n)=>new Date(Date.parse(d)+n*86400000).toISOString().slice(0,10)
+const apart=(a,b)=>(Date.parse(a)-Date.parse(b))/86400000
+const fiscal=d=>+d.slice(0,4)-(Number(d.slice(5,7))<4?1:0)
+const total=a=>a.actual+a.planned
+const diff=a=>total(a)-a.target
+const signed=n=>(n>=0.05?'+':'')+fmt(Math.abs(n)<0.05?0:n)
+const openEvent=e=>['planned','confirmed'].includes(e.status)
+const resident=(f,d)=>f.joined<=d&&(!f.left||d<=f.left)&&(f.status==='active'||(f.status==='left'&&!!f.left))
+function syncStatus(e){
+ if(openEvent(e))e.status=missing(e)?'planned':'confirmed'
 }
-function changeWeek(act){
- if(act==='next-open'){
- const next=pending().find(e=>e.date>plusDays(weekStart,6)&&missing(e))
- if(!next)return
- weekStart=plusDays(weekStart,7*Math.floor((Date.parse(next.date)-Date.parse(weekStart))/604800000))
- }else weekStart=act==='base-week'?DEMO_DAY:plusDays(weekStart,act==='prev-week'?-7:7)
- weekResult='';render()
+function settle(at=nowJP()){
+ let changed=0
+ for(const e of state.events){
+  if(!openEvent(e))continue
+  syncStatus(e)
+  if(e.date+'T'+e.end>at)continue
+  e.status='done'
+  e.slots.forEach(s=>s.points=s.family?(s.points??state.settings[s.role]):0)
+  e.revision++;changed++
+ }
+ return changed
 }
-function fill(ids,weekMode=false){let count=0;for(let id of ids){let e=findEvent(id);if(!e||!['planned','confirmed'].includes(e.status))continue;for(let s of [...e.slots].sort((a,b)=>Number(b.role==='referee')-Number(a.role==='referee'))){if(s.family)continue;let f=candidates(e,s).find(c=>!c.reason);if(f){s.family=f.f.id;count++;e.revision++}}}const left=ids.reduce((n,id)=>n+missing(findEvent(id)),0)
- const result=count+'枠を仮設定'+(left?'・候補不足で残り'+left+'枠':'・空き0枠')+(count?'。詳細から担当を確定してください。':'')
- if(count)persist(count+'枠を自動割当（既存枠は維持）')
- if(weekMode){weekResult=result;render()}
- toast(result)}
-function missing(e){return e.slots.filter(s=>!s.family).length}function warnings(e){if(['done','cancelled','draft'].includes(e.status))return[];return e.slots.flatMap(s=>s.family&&findFamily(s.family)?[blocked(findFamily(s.family),e,s)].filter(Boolean):s.family?['家庭未登録']:[])}function stateTag(e){let t=e.status==='planned'?(missing(e)?'未割当 '+missing(e):'確認待ち'):states[e.status];return `<span class="tag ${e.status==='cancelled'?'cancel':e.status==='done'||e.status==='confirmed'?'ok':e.status==='planned'?'warn':''}">${t}</span>`}function eventCard(e,compact=false){return `<section class="card"><div class="event"><div class="date"><small>${Number(e.date.slice(5,7))}月</small><b>${Number(e.date.slice(8,10))}</b><small>${'日月火水木金土'[weekday(e.date)]}</small></div><div class="grow"><div class="row"><h3>${esc(types[e.type])}</h3>${stateTag(e)}</div><div class="small">${esc(e.start)}–${esc(e.end)} · ${esc(e.venue)}</div>${e.note?`<div class="small">${esc(e.note)}</div>`:''}<div class="sep"></div>${roles.filter(r=>e.slots.some(s=>s.role===r)).map(r=>`<div class="row"><span class="small">${labels[r]}</span><b style="font-size:13px">${e.slots.filter(s=>s.role===r).map(s=>s.family?esc(name(s.family)):'<span class="red">未割当</span>').join('・')}</b></div>`).join('')}${warnings(e).length?`<div class="notice">条件違反：${esc([...new Set(warnings(e))].join('、'))}</div>`:''}</div></div><div class="actions"><button class="secondary" data-act="detail" data-id="${e.id}">詳細・調整</button>${!compact&&['planned','confirmed'].includes(e.status)&&missing(e)?`<button class="primary" data-act="fill" data-id="${e.id}">候補を作成</button>`:''}</div></section>`}
-function sorted(){return [...state.events].sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start))}function pending(){return sorted().filter(e=>['planned','confirmed'].includes(e.status))}function render(){let nav=[['home','⌂','ホーム'],['events','▦','予定'],['shifts','⇄','シフト'],['analysis','▥','負担分析'],['settings','☷','管理']];document.getElementById('nav').innerHTML=nav.map(([id,icon,t])=>`<button data-tab="${id}" class="${tab===id?'active':''}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="${icons[id]}"/></svg>${t}</button>`).join('');let stat=statistics(),all=state.families.filter(f=>f.status==='active'),low=all.filter(f=>stat[f.id].actual+stat[f.id].planned-stat[f.id].target<=-state.settings.threshold).length,high=all.filter(f=>stat[f.id].actual+stat[f.id].planned-stat[f.id].target>=state.settings.threshold).length;let p=pending(),un=p.reduce((n,e)=>n+missing(e),0),week=weekly();let html='';if(tab==='home'){html=`<div class="topline"><div><div class="small">${weekStart.replaceAll('-','/')} から7日間 · デモ</div><h1>チームの予定</h1><div class="small">${all.length}家庭 · サンプルデータ</div></div><button class="primary" data-act="new">＋ 予定</button></div><div class="grid metrics">${[['週の活動',week.length,'件',''],['週の空き',week.reduce((n,e)=>n+missing(e),0),'枠','red'],['負担少なめ',low,'家庭','blue'],['負担多め',high,'家庭','red']].map(([a,b,c,d])=>`<div class="metric"><div class="small">${a}</div><div class="num ${d}">${b}<small> ${c}</small></div></div>`).join('')}</div><section class="card"><div class="row"><h2>週間シフト</h2><span class="tag warn">全期間の空き ${un}枠</span></div>${weekBox()}${week.filter(e=>missing(e)||warnings(e).length).map(e=>`<div class="familyrow row"><div><b>${daytxt(e.date)} ${types[e.type]}</b><div class="small">未割当 ${missing(e)}枠 · ${esc(e.venue)}</div></div><button class="secondary" data-act="detail" data-id="${e.id}">確認</button></div>`).join('')||''}</section><section class="card"><div class="row"><h2>負担バランス</h2><button class="ghost" data-tab="analysis">詳しく →</button></div>${chart(all.slice().sort((a,b)=>Math.abs(stat[b.id].actual+stat[b.id].planned-stat[b.id].target)-Math.abs(stat[a.id].actual+stat[a.id].planned-stat[a.id].target)).slice(0,6),stat)}<div class="note">目安は在籍日・資格・免除・曜日条件を考慮した仮の期待値。未割当枠は集計に含めません。</div></section><h2>対象週の活動</h2>${week.map(e=>eventCard(e,true)).join('')}`}
-else if(tab==='events'||tab==='shifts'){let list=sorted().filter(e=>filter==='all'||filter==='upcoming'&&!['done','cancelled'].includes(e.status)||filter==='open'&&['planned','confirmed'].includes(e.status)&&(missing(e)||e.status==='planned'||warnings(e).length)||filter==='past'&&['done','cancelled'].includes(e.status));html=`<div class="topline"><div><h1>${tab==='events'?'活動予定':'シフト管理'}</h1><div class="small">4〜5日前の追加・変更にも対応</div></div><button class="primary" data-act="new">＋ 予定</button></div><div class="tabs">${[['upcoming','今後'],['open','要対応'],['past','実施・中止'],['all','すべて']].map(([v,t])=>`<button data-filter="${v}" class="${filter===v?'active':''}">${t}</button>`).join('')}</div>${tab==='shifts'&&filter!=='past'?weekBox():''}<div class="small" style="margin-top:12px">${list.length}件</div>${list.map(e=>eventCard(e)).join('')||'<div class="card">該当する予定はありません。</div>'}`}
-else if(tab==='analysis'){let m=statistics(state,period),fs=state.families.slice().sort((a,b)=>(m[a.id].actual+m[a.id].planned-m[a.id].target)-(m[b.id].actual+m[b.id].planned-m[b.id].target));let l=fs.filter(f=>m[f.id].actual+m[f.id].planned-m[f.id].target<=-state.settings.threshold),h=fs.filter(f=>m[f.id].actual+m[f.id].planned-m[f.id].target>=state.settings.threshold);html=`<h1>負担分析</h1><p class="small">実績と確定前の担当予定を分けて表示</p><div class="tabs">${[['all','全期間'],['2027-04','4月'],['2027-05','5月']].map(([v,t])=>`<button data-period="${v}" class="${period===v?'active':''}">${t}</button>`).join('')}</div><div class="grid"><div class="metric"><div class="small">少なめ（目安以下）</div><div class="num blue">${l.length}<small> 家庭</small></div></div><div class="metric"><div class="small">多め（目安以上）</div><div class="num red">${h.length}<small> 家庭</small></div></div></div><section class="card"><h2>家庭別の負担ポイント</h2>${chart(fs,m)}<p class="small">差 = 実績＋予定 − 条件別の目安。±${fmt(state.settings.threshold)}pt以上を少なめ／多めと表示。評価や義務の判定ではありません。</p></section><section class="card"><h2>審判の担当実績</h2>${fs.filter(f=>f.ref).sort((a,b)=>m[b.id].ref-m[a.id].ref).map(f=>`<div class="chartline"><span>${esc(f.name)}</span><div class="bar"><span style="background:#33548c;width:${m[f.id].ref/Math.max(1,...fs.map(f=>m[f.id].ref))*100}%"></span></div><span class="value">${m[f.id].ref} 回</span></div>`).join('')}</section>`}
-else{html=`<div class="topline"><div><h1>管理・設定</h1><div class="small">サンプル設定は正式ルールではありません</div></div></div>${profileCard()}<section class="card"><div class="row"><h2>家庭マスタ</h2><button class="secondary" data-act="family-new">＋ 家庭</button></div><div class="small">${state.families.length}家庭 · 審判資格 ${state.families.filter(f=>f.ref).length} · 試合当番免除 ${state.families.filter(f=>f.exempt).length}</div><div class="tabs">${[['all','全家庭'],['ref','資格あり'],['exempt','免除']].map(([v,t])=>`<button data-ff="${v}" class="${familyFilter===v?'active':''}">${t}</button>`).join('')}</div>${state.families.filter(f=>familyFilter==='all'||familyFilter==='ref'&&f.ref||familyFilter==='exempt'&&f.exempt).map(f=>`<div class="familyrow row"><div><b>${esc(f.name)}</b> <small>${esc(f.id)}</small><div class="small">${f.ref?'審判資格あり · ':''}${f.exempt?'試合当番免除 · ':''}${ngText(f.ng)}${f.status!=='active'?' · 対象外':''}</div></div><button class="secondary" data-act="family" data-id="${f.id}">編集</button></div>`).join('')}</section><section class="card"><h2>割当ルール（仮）</h2><div class="formgrid">${roles.map(r=>`<label>${labels[r]}ポイント<input type="number" min="0" step="0.5" id="r-${r}" value="${state.settings[r]}"></label>`).join('')}<label>偏り判定幅 pt<input id="r-threshold" type="number" min="0.1" step="0.1" value="${state.settings.threshold}"></label>${roles.map(r=>`<label>${labels[r]}の標準人数<input type="number" min="0" max="10" step="1" id="r-${r}Count" value="${state.settings[r+'Count']}"></label>`).join('')}</div><div class="note">新規予定の標準人数に反映。完了した実績ポイントは変更しません。</div><button class="primary full" data-act="save-rules">設定を保存</button></section><section class="card"><h2>変更履歴</h2>${state.history.slice(0,12).map(h=>`<div class="familyrow"><b style="font-size:13px">${esc(h.text)}</b><div class="small">${esc(new Date(h.at).toLocaleString('ja-JP'))}</div></div>`).join('')}</section><section class="card"><h2>データ管理</h2><div class="note">デモは端末内保存のみ。複数人共有・ログイン・外部連携は未実装です。実在の子どもや家庭の情報を登録しないでください。</div><button class="secondary full" data-act="export">JSONバックアップを保存</button><button class="secondary full" data-act="csv">シフト表をCSV出力</button><button class="danger full" data-act="reset">サンプルデータに戻す</button></section>`}main.innerHTML=html;if(tab==='settings')bindProfile()}
-function chart(fs,m){let max=Math.max(1,...fs.map(f=>Math.max(m[f.id].actual+m[f.id].planned,m[f.id].target)));return `<div class="legend"><span><i class="dot" style="background:#203e72"></i>実績</span><span><i class="dot" style="background:#f9bc36"></i>予定</span><span>│ 条件別の目安</span></div>${fs.map(f=>{let a=m[f.id],d=a.actual+a.planned-a.target,c=d<=-state.settings.threshold?'blue':d>=state.settings.threshold?'red':'green';return `<div class="chartline"><span style="font-size:13px">${esc(f.name)}<small style="display:block">${fmt(a.actual+a.planned)} pt</small></span><div class="bar" title="実績 ${fmt(a.actual)} / 予定 ${fmt(a.planned)} / 目安 ${fmt(a.target)}"><span style="background:#203e72;width:${a.actual/max*100}%"></span><span style="background:#f9bc36;width:${a.planned/max*100}%"></span><i class="target" style="left:${a.target/max*100}%"></i></div><span class="value ${c}">${d>0?'+':''}${fmt(d)} pt</span></div>`}).join('')}`}
+function tick(){
+ if(document.hidden||modal.open||tab==='settings'&&main.contains(document.activeElement))return
+ const n=settle()
+ if(n)persist(n+'件を終了時刻に基づき実績へ反映')
+}
+function statistics(st=state,select=()=>true){
+ const m=Object.fromEntries(st.families.map(f=>[f.id,{actual:0,planned:0,target:0,dates:[],practice:0,match:0,referee:0,ref:0}]))
+ for(const e of st.events){
+  if(['draft','cancelled'].includes(e.status)||!select(e))continue
+  let points=0
+  for(const s of e.slots){
+   const a=m[s.family];if(!a)continue
+   const done=e.status==='done',p=done?(s.points??st.settings[s.role]):st.settings[s.role]
+   a[done?'actual':'planned']+=p;points+=p;a[s.role]++
+   if(done&&s.role==='referee')a.ref++
+   a.dates.push(e.date)
+  }
+  if(!points)continue
+  const members=st.families.filter(f=>resident(f,e.date))
+  for(const f of members)m[f.id].target+=points/members.length
+ }
+ return m
+}
+function candidates(e,s,m=statistics(),st=state){
+ return state.families.map(f=>{
+  const a=m[f.id],reason=blocked(f,e,s,st)
+  let gap=Infinity
+  for(const d of a.dates)gap=Math.min(gap,Math.abs(apart(d,e.date)))
+  return {f,reason,score:diff(a)+(gap===0?2:gap===1?.4:0),gap}
+ }).sort((a,b)=>Number(!!a.reason)-Number(!!b.reason)||a.score-b.score||b.gap-a.gap||a.f.id.localeCompare(b.f.id))
+}
+function assign(e,s,id){
+ const previous=s.family
+ s.family=id;s.points=null;s.assignedOn=id?today():null;s.swapped=!!(previous&&id)
+ e.revision++;syncStatus(e)
+}
+function fill(ids,global=false){
+ settle()
+ const selected=new Set(ids),events=pending().filter(e=>selected.has(e.id)),m=statistics(),byDay=new Map()
+ for(const e of state.events){
+  if(!byDay.has(e.date))byDay.set(e.date,[])
+  byDay.get(e.date).push(e)
+ }
+ let count=0
+ for(const role of ['referee','match','practice']){
+  for(const e of events){
+   for(const s of e.slots){
+    if(s.role!==role||s.family)continue
+    const pick=candidates(e,s,m,{events:byDay.get(e.date)}).find(c=>!c.reason)
+    if(!pick)continue
+    assign(e,s,pick.f.id);count++
+    const a=m[s.family],p=state.settings[role]
+    a.planned+=p;a.dates.push(e.date)
+    const members=state.families.filter(f=>resident(f,e.date))
+    for(const f of members)m[f.id].target+=p/members.length
+   }
+  }
+ }
+ const left=events.reduce((n,e)=>n+missing(e),0)
+ const result=count+'枠を割振済み'+(left?'・候補不足 '+left+'枠':'・残り0枠')
+ persist((global?'全期間 ':'')+result)
+ if(global){weekResult=result;render()}
+ toast(result)
+}
+function reminder(e,s){
+ if(!openEvent(e)||!s.family||!s.assignedOn)return ''
+ const n=apart(e.date,s.assignedOn)
+ if(n<0||n>7)return ''
+ return `<span class="flag ${n<=3?'urgent':''}">${n===0?'当日':n+'日前'}に${s.swapped?'交代':'割振'} · ${n<=3?'個別連絡推奨':'注意'}</span>`
+}
+function cancelEvent(e){
+ if(e.status==='cancelled')return
+ const who=[...new Set(e.slots.filter(s=>s.family).map(s=>name(s.family)))]
+ if(!confirm(daytxt(e.date)+' '+types[e.type]+'を中止しますか？\n担当履歴を残し、ポイントを0にします。\nTeamManageの更新'+(who.length?'と '+who.join('・')+' への連絡':'')+'をお願いします。'))return
+ e.priorStatus=e.status;e.status='cancelled';e.contactPending=true;e.revision++
+ persist(daytxt(e.date)+' '+types[e.type]+' 中止');detail(e)
+}
+function restore(e){
+ if(e.status!=='cancelled'||!confirm('中止を取り消して担当を復元しますか？ TeamManageと関係者への再周知もご確認ください。'))return
+ e.status=e.priorStatus||'planned';delete e.contactPending;delete e.priorStatus;e.revision++
+ settle();persist(daytxt(e.date)+' 中止を取消');detail(e)
+}
+const cancelText=e=>`お疲れ様です！\n${daytxt(e.date)} ${e.start}〜${e.end}の${types[e.type]}（${e.venue}）は中止となりました。\n当番・審判も不要となります。ご予定を調整いただき、ありがとうございました。`
+let year='all',group='',order='low'
+const bucket=a=>diff(a)<=-state.settings.threshold+1e-9?'low':diff(a)>=state.settings.threshold-1e-9?'high':'mid'
+const readings='さとう すずき たかはし たなか いとう わたなべ やまもと なかむら こばやし かとう よしだ やまぐち まつもと いのうえ きむら はやし しみず さいとう もり いけだ'.split(' ')
+const kana=new Map(seed().families.map((f,i)=>[f.name,readings[i]]))
+const reading=f=>f.kana||kana.get(f.name)||f.name
+const opts=(pairs,v)=>pairs.map(([id,t])=>`<option value="${id}" ${id===v?'selected':''}>${t}</option>`).join('')
+function chart(fs,m,scale=fs){
+ const max=Math.max(1,...scale.map(f=>Math.max(total(m[f.id]),m[f.id].target)))
+ const pct=n=>100*n/max
+ return `<div class="legend"><span><i class="dot actual"></i>実績</span><span><i class="dot forecast"></i>予定</span><span>│ 均等負担の目安</span></div>`+fs.map(f=>{
+  const a=m[f.id],dates=[...a.dates].sort(),last=dates.filter(d=>d<today()).pop(),next=dates.find(d=>d>=today())
+  return `<details class="burden"><summary>
+   <span class="line"><b>${esc(f.name)}</b><strong>${fmt(total(a))} pt</strong><span class="delta ${bucket(a)}">${signed(diff(a))} pt</span></span>
+   <span class="track"><i class="actual" style="width:${pct(a.actual)}%"></i><i class="forecast" style="width:${pct(a.planned)}%"></i><i class="mark" style="left:${pct(a.target)}%"></i></span>
+   <span class="breakdown">実績 ${fmt(a.actual)}　予定 ${fmt(a.planned)}<span>目安 ${fmt(a.target)} pt</span></span></summary>
+   <div class="note">練習当番 ${a.practice}回　試合当番 ${a.match}回　審判 ${a.referee}回（実施 ${a.ref}回）<br>前回 ${last?daytxt(last):'なし'}　次回 ${next?daytxt(next):'なし'}</div></details>`
+ }).join('')
+}
+function months(){
+ return [...new Set(sorted().filter(e=>year==='all'||String(fiscal(e.date))===year).map(e=>e.date.slice(0,7)))]
+}
+function analysisView(){
+ const years=[...new Set(sorted().map(e=>String(fiscal(e.date))))]
+ if(!years.includes(year))year='all'
+ const ms=months()
+ if(!ms.includes(period))period='all'
+ const selected=e=>(year==='all'||String(fiscal(e.date))===year)&&(period==='all'||e.date.startsWith(period))
+ const m=statistics(state,selected)
+ const scope=sorted();const fs=state.families.filter(f=>m[f.id].dates.length||scope.some(e=>selected(e)&&resident(f,e.date)&&!['cancelled','draft'].includes(e.status)))
+ const byName=(a,b)=>reading(a).localeCompare(reading(b),'ja')
+ const byDiff=(a,b)=>diff(m[a.id])-diff(m[b.id])
+ const cmp={low:byDiff,high:(a,b)=>byDiff(b,a),name:byName,ref:(a,b)=>m[b.id].referee-m[a.id].referee}[order]
+ const list=fs.filter(f=>!group||bucket(m[f.id])===group).sort((a,b)=>cmp(a,b)||byName(a,b))
+ const ix=ms.indexOf(period)
+ return `<h1>負担分析</h1>
+ <div class="periods"><select aria-label="年度" id="year">${opts([['all','全年度'],...years.map(y=>[y,y+'年度'])],year)}</select>
+ <button aria-label="前の活動月" class="secondary" data-act="prev-month" ${ix<=0?'disabled':''}>‹</button>
+ <select aria-label="集計月" id="period">${opts([['all','全期間'],...ms.map(d=>[d,d.replace('-','年')+'月'])],period)}</select>
+ <button aria-label="次の活動月" class="secondary" data-act="next-month" ${ix<0||ix===ms.length-1?'disabled':''}>›</button></div>
+ <div class="buckets">${[['low','少なめ'],['mid','平均的'],['high','多め']].map(([k,label])=>`<button class="${k}" data-group="${k}" aria-pressed="${group===k}">${label}<span><b>${fs.filter(f=>bucket(m[f.id])===k).length}</b> 家庭</span></button>`).join('')}</div>
+ <div class="small">目安との差が ±${fmt(state.settings.threshold)} pt 未満なら平均的。${group?'再タップで解除':'タップで絞り込み'}</div>
+ <section class="card"><h2>家庭別の負担ポイント</h2>
+ <div class="row controls"><small>${list.length} / ${fs.length} 家庭</small><select id="order" aria-label="並び替え">${opts([['low','負担が少ない順'],['high','負担が多い順'],['name','五十音順'],['ref','審判回数順']],order)}</select></div>
+ <p class="small">右端は目安との差。家庭名をタップすると担当内訳が開きます。</p>
+ ${list.length?chart(list,m,fs):'<p class="note">該当する家庭はありません。</p>'}
+ <p class="note">実績と予定を合算し、活動日ごとの割振済みポイントをその日の在籍家庭で均等に分けて目安を計算します。日付・回数は選択期間内です。</p></section>
+ <section class="card"><h2>審判の担当回数</h2><p class="small">実績と予定の合計順</p>
+ ${list.filter(f=>f.ref||m[f.id].referee).sort((a,b)=>m[b.id].referee-m[a.id].referee).map(f=>`<div class="familyrow row"><b>${esc(f.name)}</b><small>実績 ${m[f.id].ref}回　予定 ${m[f.id].referee-m[f.id].ref}回</small></div>`).join('')||'該当なし'}</section>`
+}
+let weekResult=''
+function baseDay(){
+ const t=today(),first=pending().find(e=>e.date>=t)?.date
+ return t<DEMO_DAY&&first&&first>=DEMO_DAY?DEMO_DAY:t
+}
+let weekStart=baseDay()
+function btn(e,act,t,style='secondary'){
+ return `<button class="${style}" data-id="${e.id}" data-act="${act}">${t}</button>`
+}
+const titleOf=e=>daytxt(e.date)+' '+types[e.type]
+const contactNeeded=e=>e.status==='cancelled'&&e.contactPending
+function contact(e){
+ const who=e.slots.filter(s=>s.family).map(s=>labels[s.role]+' '+esc(name(s.family)))
+ return `<div class="notice"><b>中止連絡の確認</b><br>TeamManageを更新${who.length?'し、担当者に連絡してください。<br>'+who.join('、'):'してください。'}<div class="actions">${btn(e,'copy-cancel','連絡文をコピー')}${btn(e,'contacted',who.length?'連絡済み':'更新済み','primary')}</div></div>`
+}
+function alerts(){
+ const cancelled=sorted().filter(contactNeeded)
+ const near=pending().filter(e=>e.slots.some(s=>reminder(e,s)))
+ return (cancelled.length?`<section class="card contact"><h2>中止の連絡待ち · ${cancelled.length}件</h2>${cancelled.map(e=>`<div class="row"><b>${titleOf(e)} ${e.start}</b>${btn(e,'detail','詳細')}</div>${contact(e)}`).join('')}</section>`:'')+
+ (near.length?`<section class="card"><h2>直前の割振・交代</h2>${near.map(e=>`<div class="alertline"><div class="row"><b>${titleOf(e)} ${e.start}</b>${btn(e,'detail','詳細')}</div>${e.slots.filter(s=>reminder(e,s)).map(s=>`<div class="small">${labels[s.role]}　${esc(name(s.family))} ${reminder(e,s)}</div>`).join('')}</div>`).join('')}</section>`:'')
+}
+function allocation(){
+ const list=pending().filter(e=>missing(e)||warnings(e).length)
+ const left=list.reduce((n,e)=>n+missing(e),0)
+ return `<section class="card alloc"><div class="row"><h2>全期間のシフト</h2><span class="tag ${left?'warn':'ok'}">空き ${left}枠</span></div>
+ ${list.length?`<details><summary style="padding:12px 0;cursor:pointer">要対応の活動　${list.length}件</summary>${list.map(e=>`<div class="familyrow row"><div>${titleOf(e)} ${e.start}<div class="small">${esc(e.venue)} · 空き ${missing(e)}枠 ${warnings(e).length?'条件を確認':''}</div></div>${btn(e,'detail','詳細')}</div>`).join('')}</details>`:''}
+ <button class="primary full" data-act="fill-all" ${left?'':'disabled'}>${left?'全期間の空き枠を自動割振（'+left+'枠）':'空き枠はありません'}</button>
+ <div class="small" role="status" style="margin-top:8px">${weekResult||'割振済みの担当は維持します。仮予定・実施済・中止は対象外です。'}</div></section>`
+}
+function homeView(){
+ const week=pending().filter(e=>e.date>=weekStart&&e.date<=plusDays(weekStart,6)),m=statistics()
+ const fs=state.families.filter(f=>f.status==='active').sort((a,b)=>Math.abs(diff(m[b.id]))-Math.abs(diff(m[a.id])))
+ return `<div class="topline"><div><h1>チームの予定</h1><div class="small">${fs.length}家庭 · サンプルデータ</div></div><button class="primary" data-act="new">＋ 予定</button></div>
+ ${alerts()}${allocation()}
+ <section class="card"><h2>7日間の予定</h2>
+ <div class="weekbox"><div class="row"><button class="secondary" data-act="prev-week">‹ 前週</button><b>${weekStart.slice(5).replace('-','/')} 〜 ${plusDays(weekStart,6).slice(5).replace('-','/')}</b><button class="secondary" data-act="next-week">翌週 ›</button></div>
+ <div class="small">${weekStart.slice(0,4)}年 · ${week.length}件 ${weekStart===DEMO_DAY?'· デモ基準週':''}</div>
+ ${weekStart!==baseDay()?'<button class="ghost full" data-act="base-week">基準週に戻る</button>':''}</div>
+ ${week.map(e=>`<div class="familyrow row"><div><b>${titleOf(e)}</b><div class="small">${e.start}〜${e.end} · ${esc(e.venue)}</div>${stateTag(e)} ${e.slots.filter(s=>s.family).map(s=>esc(name(s.family))).join('・')}</div>${btn(e,'detail','詳細')}</div>`).join('')||'<p class="note">この週の活動予定はありません。</p>'}</section>
+ <section class="card"><div class="row"><h2>負担バランス</h2><button class="ghost" data-tab="analysis">全家庭を見る →</button></div><small>全期間 · 目安との差が大きい順</small>${chart(fs.slice(0,5),m)}</section>`
+}
+function detail(e){
+ const live=openEvent(e)
+ show(head(titleOf(e))+`<div class="row"><small>${e.start}〜${e.end} · ${esc(e.venue)}</small>${stateTag(e)}</div>
+ ${e.note?`<p>${esc(e.note)}</p>`:''}
+ ${e.slots.map(s=>`<div class="slot row"><div><div class="small">${labels[s.role]}</div><b>${esc(name(s.family))}</b> ${e.status==='done'?fmt(s.points||0)+' pt':''} ${reminder(e,s)}</div>
+ ${live?`<button class="secondary" data-act="pick" data-id="${e.id}" data-slot="${s.id}">${s.family?'交代':'選択'}</button>`:''}</div>`).join('')}
+ ${warnings(e).length?`<div class="notice">担当条件を確認 · ${esc(warnings(e).join('、'))}</div>`:''}
+ ${live&&missing(e)?btn(e,'fill-detail','この活動の空き枠を自動割振','primary full'):''}
+ ${e.status==='draft'?btn(e,'activate','割振対象にする','primary full'):''}
+ ${live||e.status==='draft'?btn(e,'edit','日程・必要人数を変更','secondary full'):''}
+ ${e.status==='cancelled'?(contactNeeded(e)?contact(e):'<div class="note">中止 · 集計対象外</div>')+btn(e,'restore','中止を取り消す','secondary full'):
+ btn(e,'copy','共有用テキストをコピー','secondary full')+btn(e,'cancel','この活動を中止する','danger full')}
+ <details style="margin-top:18px"><summary>誤登録の削除</summary>${btn(e,'delete','活動と担当記録を削除','danger full')}</details>`)
+}
+function missing(e){return e.slots.filter(s=>!s.family).length}function warnings(e){if(['done','cancelled','draft'].includes(e.status))return[];return e.slots.flatMap(s=>s.family&&findFamily(s.family)?[blocked(findFamily(s.family),e,s)].filter(Boolean):s.family?['家庭未登録']:[])}function stateTag(e){let t=e.status==='planned'?(missing(e)?'未割当 '+missing(e):'割当済'):states[e.status];return `<span class="tag ${e.status==='cancelled'?'cancel':e.status==='done'||e.status==='confirmed'?'ok':e.status==='planned'?'warn':''}">${t}</span>`}function eventCard(e,compact=false){return `<section class="card"><div class="event"><div class="date"><small>${Number(e.date.slice(5,7))}月</small><b>${Number(e.date.slice(8,10))}</b><small>${'日月火水木金土'[weekday(e.date)]}</small></div><div class="grow"><div class="row"><h3><span class="kind ${['practice','weekday'].includes(e.type)?'':'game'}">${['practice','weekday'].includes(e.type)?'練習':'試合'}</span>${esc(types[e.type])}</h3>${stateTag(e)}</div><div class="small">${esc(e.start)}–${esc(e.end)} · ${esc(e.venue)}</div>${e.note?`<div class="small">${esc(e.note)}</div>`:''}<div class="sep"></div>${roles.filter(r=>e.slots.some(s=>s.role===r)).map(r=>`<div class="row"><span class="small">${labels[r]}</span><b style="font-size:13px">${e.slots.filter(s=>s.role===r).map(s=>s.family?esc(name(s.family))+reminder(e,s):'<span class="red">未割当</span>').join('・')}</b></div>`).join('')}${warnings(e).length?`<div class="notice">条件違反：${esc([...new Set(warnings(e))].join('、'))}</div>`:''}</div></div><div class="actions"><button class="secondary" data-act="detail" data-id="${e.id}">詳細・調整</button>${!compact&&['planned','confirmed'].includes(e.status)&&missing(e)?`<button class="primary" data-act="fill" data-id="${e.id}">自動割振</button>`:''}</div></section>`}
+function sorted(){return [...state.events].sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start))}function pending(){return sorted().filter(e=>['planned','confirmed'].includes(e.status))}function render(){let nav=[['home','⌂','ホーム'],['events','▦','予定'],['shifts','⇄','シフト'],['analysis','▥','負担分析'],['settings','☷','管理']];document.getElementById('nav').innerHTML=nav.map(([id,icon,t])=>`<button data-tab="${id}" class="${tab===id?'active':''}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="${icons[id]}"/></svg>${t}</button>`).join('');let html=''
+if(tab==='home')html=homeView()
+else if(tab==='events'||tab==='shifts'){let list=sorted().filter(e=>filter==='all'||filter==='upcoming'&&!['done','cancelled'].includes(e.status)||filter==='open'&&['planned','confirmed'].includes(e.status)&&(missing(e)||warnings(e).length)||filter==='past'&&['done','cancelled'].includes(e.status));html=`<div class="topline"><div><h1>${tab==='events'?'活動予定':'シフト管理'}</h1><div class="small">割振後はTeamManageに転記してください</div></div><button class="primary" data-act="new">＋ 予定</button></div><div class="tabs">${[['upcoming','今後'],['open','要対応'],['past','実施・中止'],['all','すべて']].map(([v,t])=>`<button data-filter="${v}" class="${filter===v?'active':''}">${t}</button>`).join('')}</div>${tab==='shifts'&&filter!=='past'?allocation():''}<div class="small" style="margin-top:12px">${list.length}件</div>${list.map((e,i)=>(!i||list[i-1].date.slice(0,7)!==e.date.slice(0,7)?'<h2 class="month-title">'+e.date.slice(0,7).replace('-','年')+'月</h2>':'')+eventCard(e)).join('')||'<div class="card">該当する予定はありません。</div>'}`}
+else if(tab==='analysis')html=analysisView()
+else{html=`<div class="topline"><div><h1>管理・設定</h1><div class="small">DEMO ${VERSION} · 架空データ専用</div></div></div>${profileCard()}<section class="card"><div class="row"><h2>家庭マスタ</h2><button class="secondary" data-act="family-new">＋ 家庭</button></div><div class="small">${state.families.length}家庭 · 審判資格 ${state.families.filter(f=>f.ref).length} · 試合当番免除 ${state.families.filter(f=>f.exempt).length}</div><div class="tabs">${[['all','全家庭'],['ref','資格あり'],['exempt','免除']].map(([v,t])=>`<button data-ff="${v}" class="${familyFilter===v?'active':''}">${t}</button>`).join('')}</div>${state.families.filter(f=>familyFilter==='all'||familyFilter==='ref'&&f.ref||familyFilter==='exempt'&&f.exempt).map(f=>`<div class="familyrow row"><div><b>${esc(f.name)}</b> <small>${esc(f.id)}</small><div class="small">${f.ref?'審判資格あり · ':''}${f.exempt?'試合当番免除 · ':''}${ngText(f.ng)}${f.status!=='active'?' · 対象外':''}</div></div><button class="secondary" data-act="family" data-id="${f.id}">編集</button></div>`).join('')}</section><section class="card"><h2>割当ルール（仮）</h2><div class="formgrid">${roles.map(r=>`<label>${labels[r]}ポイント<input type="number" min="0" step="0.5" id="r-${r}" value="${state.settings[r]}"></label>`).join('')}<label>偏り判定幅 pt<input id="r-threshold" type="number" min="0.1" step="0.1" value="${state.settings.threshold}"></label>${roles.map(r=>`<label>${labels[r]}の標準人数<input type="number" min="0" max="10" step="1" id="r-${r}Count" value="${state.settings[r+'Count']}"></label>`).join('')}</div><div class="note">新規予定の標準人数に反映。完了した実績ポイントは変更しません。</div><button class="primary full" data-act="save-rules">設定を保存</button></section><section class="card"><h2>変更履歴</h2>${state.history.slice(0,12).map(h=>`<div class="familyrow"><b style="font-size:13px">${esc(h.text)}</b><div class="small">${esc(new Date(h.at).toLocaleString('ja-JP'))}</div></div>`).join('')}</section><section class="card"><h2>データ管理</h2><div class="note">デモは端末内保存のみ。複数人共有・ログイン・外部連携は未実装です。実在の子どもや家庭の情報を登録しないでください。</div><button class="secondary full" data-act="export">JSONバックアップを保存</button><button class="secondary full" data-act="csv">シフト表をCSV出力</button><button class="danger full" data-act="reset">サンプルデータに戻す</button></section>`}main.innerHTML=html+'<button class="ghost" id="top-link" data-act="top">↑ 先頭へ戻る</button>';if(tab==='settings')bindProfile()}
 function ngText(v){return({weekday:'平日不可',sat:'土曜不可',satAM:'土曜午前不可',satPM:'土曜午後不可',sunAM:'日曜午前不可',sunPM:'日曜午後不可','':'制限なし'})[v]||'制限なし'}
 function show(html){document.body.append(notice);modal.innerHTML=html;if(!modal.open)modal.showModal();modal.scrollTop=0;modal.append(notice)}function close(){document.body.append(notice);modal.close()}function head(t){return `<div class="row"><h2>${esc(t)}</h2><button class="ghost" data-act="close" aria-label="閉じる">✕</button></div>`}
-function detail(e){show(head(daytxt(e.date)+' '+types[e.type])+`<div class="row"><small>${esc(e.start)}–${esc(e.end)} · ${esc(e.venue)}</small>${stateTag(e)}</div><div class="sep"></div>${e.slots.map(s=>`<div class="slot row"><div><div class="small">${labels[s.role]}</div><b>${esc(name(s.family))}</b>${e.status==='done'?` <small>${fmt(s.points??0)} pt</small>`:''}</div>${['planned','confirmed','draft'].includes(e.status)?`<button class="secondary" data-act="pick" data-id="${e.id}" data-slot="${s.id}">${s.family?'交代':'選択'}</button>`:''}</div>`).join('')}${warnings(e).length?`<div class="notice">条件違反：${esc(warnings(e).join('、'))}</div>`:''}${['planned','confirmed'].includes(e.status)?`<button class="primary full" data-act="fill-detail" data-id="${e.id}">空き枠の候補を作成</button><button class="secondary full" data-act="confirm-event" data-id="${e.id}">担当を確定</button><button class="secondary full" data-act="complete" data-id="${e.id}">実施済みにする</button>`:''}${e.status==='draft'?`<button class="primary full" data-act="activate" data-id="${e.id}">割当対象にする</button>`:''}${!['done','cancelled'].includes(e.status)?`<button class="secondary full" data-act="edit" data-id="${e.id}">日程・必要人数を変更</button><button class="danger full" data-act="cancel" data-id="${e.id}">活動を中止</button>`:''}<button class="secondary full" data-act="copy" data-id="${e.id}">共有用テキストをコピー</button>`)}
 function replacements(e,s){
  return candidates(e,s).map(c=>{
  const dates=state.events.filter(x=>!['draft','cancelled'].includes(x.status)&&x.slots.some(y=>y.family===c.f.id&&(x.id!==e.id||y.id!==s.id))).map(x=>x.date).sort()
@@ -177,15 +396,42 @@ function replacements(e,s){
  return {...c,rank,before,after,same,gap}
  }).sort((a,b)=>a.rank-b.rank||b.gap-a.gap||a.score-b.score||a.f.id.localeCompare(b.f.id))
 }
-function pick(e,s){let list=replacements(e,s),best=list.find(c=>!c.rank);show(head(labels[s.role]+'の候補')+`<div class="small">${daytxt(e.date)} · 現在：${esc(name(s.family))}</div><p class="note">対象日の前後で最も近い担当日までの間隔が長い順です。実績と割当済みの予定を含み、同じ間隔なら負担差を考慮します。仮設定後に本人へ確認してください。</p>${best?'':'<div class="notice">条件に合う別の家庭がありません</div>'}${list.map(c=>`<div class="familyrow row ${c===best?'suggest':''}"><div>${c===best?'<span class="tag green">おすすめ</span> ':''}<b>${esc(c.f.name)}</b>
+function pick(e,s){const stats=statistics();let list=replacements(e,s),best=list.find(c=>!c.rank);show(head(labels[s.role]+'の候補')+`<div class="small">${daytxt(e.date)} · 現在：${esc(name(s.family))}</div><p class="note">対象日の前後で最も近い担当日までの間隔が長い順です。実績と割当済みの予定を含み、同じ間隔なら負担差を考慮します。選択した時点で担当が決まります。</p>${best?'':'<div class="notice">条件に合う別の家庭がありません</div>'}${list.map(c=>`<div class="familyrow row ${c===best?'suggest':''}"><div>${c===best?'<span class="tag green">おすすめ</span> ':''}<b>${esc(c.f.name)}</b>
  <div class="small">${c.same?'同日にも担当あり':c.gap===Infinity?'ほかの担当なし':'最短 '+c.gap+'日差'}</div>
- <div class="small">前回 ${c.before?daytxt(c.before):'なし'}<br>次回 ${c.after?daytxt(c.after):'なし'}</div><div class="small">${esc(c.reason||'条件上は対応可能')}${c.f.id===s.family?' · 現担当':''}</div></div><button class="${c===best?'primary':'secondary'}" data-act="choose" data-id="${e.id}" data-slot="${s.id}" data-family="${c.f.id}" ${c.rank?'disabled style="opacity:.45"':''}>${c.rank===2?'現担当':c.reason?'不可':'仮設定'}</button></div>`).join('')}<button class="danger full" data-act="choose" data-id="${e.id}" data-slot="${s.id}" data-family="">未割当に戻す</button><button class="secondary full" data-act="detail" data-id="${e.id}">戻る</button>`)}
+ <div class="small">合計 ${fmt(total(stats[c.f.id]))} pt · 目安差 ${signed(diff(stats[c.f.id]))} pt<br>前回 ${c.before?daytxt(c.before):'なし'}<br>次回 ${c.after?daytxt(c.after):'なし'}</div><div class="small">${esc(c.reason||'条件上は対応可能')}${c.f.id===s.family?' · 現担当':''}</div></div><button class="${c===best?'primary':'secondary'}" data-act="choose" data-id="${e.id}" data-slot="${s.id}" data-family="${c.f.id}" ${c.rank?'disabled style="opacity:.45"':''}>${c.rank===2?'現担当':c.reason?'不可':'担当にする'}</button></div>`).join('')}<button class="danger full" data-act="choose" data-id="${e.id}" data-slot="${s.id}" data-family="">未割当に戻す</button><button class="secondary full" data-act="detail" data-id="${e.id}">戻る</button>`)}
 function eventForm(e){let x=e||{date:weekStart,type:'practice',start:'09:00',end:'12:00',venue:'',note:'',status:'planned',slots:[]};let counts=Object.fromEntries(roles.map(r=>[r,e?x.slots.filter(s=>s.role===r).length:r==='practice'?state.settings.practiceCount:0]));show(head(e?'予定変更':'予定を追加')+`<form id="event-form" data-id="${e?.id||''}"><label>活動区分<select name="type" id="event-type">${Object.entries(types).map(([v,t])=>`<option value="${v}" ${v===x.type?'selected':''}>${t}</option>`).join('')}</select></label><label>日付<input name="date" type="date" required value="${esc(x.date)}"></label><div class="formgrid times"><label>開始<input name="start" type="time" required value="${esc(x.start)}"></label><label>終了<input name="end" type="time" required value="${esc(x.end)}"></label></div><label>会場<input name="venue" value="${esc(x.venue)}" placeholder="未定でも可"></label><label>メモ<input name="note" value="${esc(x.note)}"></label><div class="formgrid counts">${roles.map(r=>`<label>${labels[r]}人数<input name="${r}" type="number" min="0" max="10" required value="${counts[r]}"></label>`).join('')}</div><label><input type="checkbox" name="draft" ${x.status==='draft'?'checked':''}>仮予定（自動割当しない）</label><button type="submit" class="primary full">保存</button></form>`)}
-function familyForm(f){let x=f||{name:'',ref:false,exempt:false,ng:'',status:'active',joined:'2027-04-01',left:'',unavailable:[]};show(head(f?'家庭情報を編集':'家庭を追加')+`<form id="family-form" data-id="${f?.id||''}"><label>表示名（架空名のみ）<input name="name" required maxlength="30" value="${esc(x.name)}"></label><label><input name="ref" type="checkbox" ${x.ref?'checked':''}>審判資格あり</label><label><input name="exempt" type="checkbox" ${x.exempt?'checked':''}>試合当番免除</label><label>曜日・時間条件<select name="ng">${['','weekday','sat','satAM','satPM','sunAM','sunPM'].map(v=>`<option value="${v}" ${v===x.ng?'selected':''}>${ngText(v)}</option>`).join('')}</select></label><label>在籍状況<select name="status">${[['active','在籍'],['paused','休部'],['left','退団']].map(([v,t])=>`<option value="${v}" ${v===x.status?'selected':''}>${t}</option>`).join('')}</select></label><div class="formgrid membership"><label>入団日<input name="joined" type="date" required value="${esc(x.joined)}"></label><label>終了日（任意）<input name="left" type="date" value="${esc(x.left)}"></label></div><label>対応不可日（YYYY-MM-DD、カンマ区切り）<input name="unavailable" value="${esc(x.unavailable.join(','))}"></label><button class="primary full" type="submit">保存</button></form>`)}
-function download(filename,data,type){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}function csvVal(v){let s=String(v??'');if(/^[=+@-]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}function csv(){return '\ufeff'+[['日付','開始','終了','活動','会場','状態','担当区分','家庭ID','家庭名','実績pt'],...sorted().flatMap(e=>e.slots.map(s=>[e.date,e.start,e.end,types[e.type],e.venue,states[e.status],labels[s.role],s.family,s.family?name(s.family):'',s.points??'']))].map(r=>r.map(csvVal).join(',')).join('\r\n')}
+function familyForm(f){let x=f||{name:'',ref:false,exempt:false,ng:'',status:'active',joined:'2027-04-01',left:'',unavailable:[]};show(head(f?'家庭情報を編集':'家庭を追加')+`<form id="family-form" data-id="${f?.id||''}"><label>表示名（架空名のみ）<input name="name" required maxlength="30" value="${esc(x.name)}"></label><label>ふりがな（五十音順用）<input name="kana" maxlength="50" value="${esc(reading(x))}"></label><label><input name="ref"  type="checkbox" ${x.ref?'checked':''}>審判資格あり</label><label><input name="exempt" type="checkbox" ${x.exempt?'checked':''}>試合当番免除</label><label>曜日・時間条件<select name="ng">${['','weekday','sat','satAM','satPM','sunAM','sunPM'].map(v=>`<option value="${v}" ${v===x.ng?'selected':''}>${ngText(v)}</option>`).join('')}</select></label><label>在籍状況<select name="status">${[['active','在籍'],['paused','休部'],['left','退団']].map(([v,t])=>`<option value="${v}" ${v===x.status?'selected':''}>${t}</option>`).join('')}</select></label><div class="formgrid membership"><label>入団日<input name="joined" type="date" required value="${esc(x.joined)}"></label><label>終了日（任意）<input name="left" type="date" value="${esc(x.left)}"></label></div><label>対応不可日（YYYY-MM-DD、カンマ区切り）<input name="unavailable" value="${esc(x.unavailable.join(','))}"></label><button class="primary full" type="submit">保存</button></form>`)}
+function download(filename,data,type){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}function csvVal(v){let s=String(v??'');if(/^[=+@-]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}function csv(){return '\ufeff'+[['日付','開始','終了','活動','会場','状態','担当区分','家庭ID','家庭名','実績pt'],...sorted().flatMap(e=>e.slots.map(s=>[e.date,e.start,e.end,types[e.type],e.venue,states[e.status],labels[s.role],s.family,s.family?name(s.family):'',e.status==='cancelled'?0:s.points??'']))].map(r=>r.map(csvVal).join(',')).join('\r\n')}
 function copyText(e){return `${daytxt(e.date)} ${types[e.type]}\n${e.start}〜${e.end} ${e.venue}\n${states[e.status]}\n`+roles.filter(r=>e.slots.some(s=>s.role===r)).map(r=>labels[r]+'：'+e.slots.filter(s=>s.role===r).map(s=>name(s.family)).join('・')).join('\n')}
-document.addEventListener('click',async ev=>{let b=ev.target.closest('button');if(!b||b.disabled)return;let d=b.dataset;if(d.tab){tab=d.tab;render();window.scrollTo(0,0);return}if(d.filter){filter=d.filter;render();return}if(d.period){period=d.period;render();return}if(d.ff){familyFilter=d.ff;render();return}if(!d.act)return;let e=findEvent(d.id),s=e?.slots.find(s=>s.id===d.slot);switch(d.act){case'new':eventForm();break;case'edit':eventForm(e);break;case'close':close();break;case'detail':detail(e);break;case'pick':pick(e,s);break;case'choose':if(d.family&&blocked(findFamily(d.family),e,s))return toast('条件に合わない家庭です');let old=name(s.family);s.family=d.family;if(e.status==='confirmed')e.status='planned';e.revision++;persist(`${daytxt(e.date)} ${labels[s.role]}：${old} → ${name(s.family)}`);detail(e);break;case'fill':fill([e.id]);break;case'fill-detail':fill([e.id]);detail(e);break;case'prev-week':case'next-week':case'base-week':case'next-open':changeWeek(d.act);break;case'fill-week':fill(weekly().map(e=>e.id),true);break;case'activate':e.status='planned';e.revision++;persist(`${daytxt(e.date)} 仮予定を割当対象に変更`);detail(e);break;case'confirm-event':if(missing(e)||warnings(e).length)return toast('未割当・条件違反を解消してください');e.status='confirmed';e.revision++;persist(`${daytxt(e.date)} 担当確定`);detail(e);break;case'complete':if(e.status!=='confirmed'||missing(e)||warnings(e).length)return toast('担当を確定してから実績化してください');if(!confirm('実際に担当したことを確認しましたか？'))return;e.status='done';e.slots.forEach(s=>s.points=state.settings[s.role]);e.revision++;persist(`${daytxt(e.date)} 実績を確定`);detail(e);break;case'cancel':if(!confirm('中止にしますか？担当履歴は残し、ポイントは集計しません。'))return;e.status='cancelled';e.revision++;persist(`${daytxt(e.date)} 活動中止`);detail(e);break;case'copy':try{await navigator.clipboard.writeText(copyText(e));toast('コピーしました')}catch{show(head('共有用テキスト')+`<textarea readonly style="width:100%;height:150px;font-size:16px">${esc(copyText(e))}</textarea><p class="small">長押しで選択・コピーしてください。</p>`)}break;case'family':familyForm(findFamily(d.id));break;case'family-new':familyForm();break;case'save-rules':{let keys=[...roles,'threshold',...roles.map(r=>r+'Count')],vals=Object.fromEntries(keys.map(k=>[k,Number(document.getElementById('r-'+k).value)]));if(keys.some(k=>!document.getElementById('r-'+k).checkValidity()||!Number.isFinite(vals[k])||document.getElementById('r-'+k).value===''))return toast('設定値を確認してください');Object.assign(state.settings,vals);persist('割当ルールを更新');toast('設定を保存しました');break}case'export':download('shift-manager-backup.json',JSON.stringify(state,null,2),'application/json');break;case'csv':download('shift-manager-shifts.csv',csv(),'text/csv;charset=utf-8');break;case'reset':if(confirm('現在のデータをすべて削除し、初期サンプルに戻しますか？')){state=seed();weekStart=DEMO_DAY;persist();toast('初期化しました')}break}});
-document.addEventListener('change',ev=>{if(ev.target.id==='event-type'){let f=ev.target.form;if(f.dataset.id)return;let pr=['practice','weekday'].includes(ev.target.value);roles.forEach(r=>f.elements[r].value=(r==='practice'?pr:!pr)?state.settings[r+'Count']:0)}});
-document.addEventListener('submit',ev=>{let f=ev.target;if(!['event-form','family-form'].includes(f.id))return;ev.preventDefault();let a=new FormData(f),v=k=>String(a.get(k)||'');if(f.id==='event-form'){if(v('end')<=v('start'))return toast('終了時刻は開始時刻より後にしてください');let e=findEvent(f.dataset.id),slots=[];for(let r of roles){let old=e?.slots.filter(s=>s.role===r)||[],n=Number(v(r));if(old.slice(n).some(s=>s.family)&&!confirm('担当済みの枠が削除されます。続けますか？'))return;for(let i=0;i<n;i++)slots.push(old[i]||{id:uid(),role:r,family:'',points:null})}let data={date:v('date'),type:v('type'),start:v('start'),end:v('end'),venue:v('venue')||'未定',note:v('note'),status:a.has('draft')?'draft':'planned',slots};if(e){Object.assign(e,data);e.revision++}else{e={id:uid(),revision:0,...data};state.events.push(e)}persist(`${daytxt(e.date)} ${f.dataset.id?'予定変更':'予定追加'}`);detail(e)}else{let unavailable=v('unavailable').split(',').map(s=>s.trim()).filter(Boolean);if(unavailable.some(d=>!/^\d{4}-\d{2}-\d{2}$/.test(d))||v('left')&&v('left')<v('joined'))return toast('日付を確認してください');let x=findFamily(f.dataset.id),data={name:v('name'),ref:a.has('ref'),exempt:a.has('exempt'),ng:v('ng'),status:v('status'),joined:v('joined'),left:v('left'),unavailable};if(x)Object.assign(x,data);else state.families.push({id:uid(),...data});persist(`${v('name')} 家庭情報を更新`);close();toast('保存しました')}});
-render();
+document.addEventListener('click',async ev=>{let b=ev.target.closest('button');if(!b||b.disabled)return;let d=b.dataset;if(d.tab){if(settle())persist('活動終了・実績反映');tab=d.tab;group='';filter='upcoming';render();window.scrollTo(0,0);return}if(d.filter){filter=d.filter;render();return}if(d.period){period=d.period;render();return}if(d.ff){familyFilter=d.ff;render();return}if(d.group){group=group===d.group?'':d.group;render();return}if(!d.act)return;let e=findEvent(d.id),s=e?.slots.find(s=>s.id===d.slot);switch(d.act){case'new':eventForm();break;case'edit':eventForm(e);break;case'close':close();tick();break;case'detail':detail(e);break;case'pick':pick(e,s);break;case'choose':if(!openEvent(e))return detail(e);if(d.family&&blocked(findFamily(d.family),e,s))return toast('条件に合わない家庭です');let old=name(s.family);assign(e,s,d.family);persist(`${daytxt(e.date)} ${labels[s.role]}：${old} → ${name(s.family)}`);detail(e);break;case'fill':fill([e.id]);break;case'fill-detail':fill([e.id]);detail(e);break;case'top':window.scrollTo(0,0);break
+case'prev-week':case'next-week':case'base-week':
+ weekStart=d.act==='base-week'?baseDay():plusDays(weekStart,d.act==='prev-week'?-7:7);render();break
+case'prev-month':case'next-month':period=months()[months().indexOf(period)+(d.act==='prev-month'?-1:1)]||'all';render();break
+case'fill-all':fill(pending().map(x=>x.id),true);break
+case'activate':e.status='planned';for(const s of e.slots)if(s.family)s.assignedOn=today();e.revision++;persist(`${daytxt(e.date)} 仮予定を割当対象に変更`);detail(e);break;case'cancel':cancelEvent(e);break
+case'restore':restore(e);break
+case'delete':
+ if(confirm(titleOf(e)+' '+e.start+' を完全に削除しますか？担当記録も削除され、復元できません。中止連絡の表示も消えます。')){
+ state.events=state.events.filter(x=>x!==e);close();persist(titleOf(e)+' 誤登録削除')
+ }
+ break
+case'contacted':
+ if(contactNeeded(e)){e.contactPending=false;e.contactedAt=new Date().toISOString();e.revision++;persist(titleOf(e)+' 中止連絡を確認');if(modal.open)detail(e)}
+ break
+case'copy-cancel':
+case'copy':{const message=d.act==='copy'?copyText(e):cancelText(e);try{await navigator.clipboard.writeText(message);toast('コピーしました')}catch{show(head('共有用テキスト')+`<textarea readonly style="width:100%;height:150px;font-size:16px">${esc(message)}</textarea><p class="small">長押しで選択・コピーしてください。</p>`)}break}case'family':familyForm(findFamily(d.id));break;case'family-new':familyForm();break;case'save-rules':{let keys=[...roles,'threshold',...roles.map(r=>r+'Count')],vals=Object.fromEntries(keys.map(k=>[k,Number(document.getElementById('r-'+k).value)]));if(keys.some(k=>!document.getElementById('r-'+k).checkValidity()||!Number.isFinite(vals[k])||document.getElementById('r-'+k).value===''))return toast('設定値を確認してください');Object.assign(state.settings,vals);persist('割当ルールを更新');toast('設定を保存しました');break}case'export':download('shift-manager-backup.json',JSON.stringify(state,null,2),'application/json');break;case'csv':download('shift-manager-shifts.csv',csv(),'text/csv;charset=utf-8');break;case'reset':if(confirm('現在のデータをすべて削除し、初期サンプルに戻しますか？')){state=seed();weekStart=baseDay();year=period='all';group='';persist();toast('初期化しました')}break}});
+document.addEventListener('change',ev=>{const {id,value}=ev.target
+if(['year','period','order'].includes(id)){
+ if(id==='year'){year=value;period='all'}else if(id==='period')period=value;else order=value
+ if(id!=='order')group=''
+ render();return
+}
+if(ev.target.id==='event-type'){let f=ev.target.form;if(f.dataset.id)return;let pr=['practice','weekday'].includes(ev.target.value);roles.forEach(r=>f.elements[r].value=(r==='practice'?pr:!pr)?state.settings[r+'Count']:0)}});
+document.addEventListener('submit',ev=>{let f=ev.target;if(!['event-form','family-form'].includes(f.id))return;ev.preventDefault();let a=new FormData(f),v=k=>String(a.get(k)||'');if(f.id==='event-form'){if(v('end')<=v('start'))return toast('終了時刻は開始時刻より後にしてください');let e=findEvent(f.dataset.id),slots=[];for(let r of roles){let old=e?.slots.filter(s=>s.role===r)||[],n=Number(v(r));if(old.slice(n).some(s=>s.family)&&!confirm('担当済みの枠が削除されます。続けますか？'))return;for(let i=0;i<n;i++)slots.push(old[i]||{id:uid(),role:r,family:'',points:null})}let data={date:v('date'),type:v('type'),start:v('start'),end:v('end'),venue:v('venue')||'未定',note:v('note'),status:a.has('draft')?'draft':'planned',slots};if(e){if(e.date!==data.date||e.start!==data.start||e.end!==data.end)for(const s of slots)if(s.family)s.assignedOn=today();Object.assign(e,data);e.revision++}else{e={id:uid(),revision:0,...data};state.events.push(e)}persist(`${daytxt(e.date)} ${f.dataset.id?'予定変更':'予定追加'}`);detail(e)}else{let unavailable=v('unavailable').split(',').map(s=>s.trim()).filter(Boolean);if(unavailable.some(d=>!/^\d{4}-\d{2}-\d{2}$/.test(d))||v('left')&&v('left')<v('joined'))return toast('日付を確認してください');if(v('status')==='left'&&!v('left'))return toast('退団の場合は終了日を指定してください');let x=findFamily(f.dataset.id),data={name:v('name'),kana:v('kana'),ref:a.has('ref'),exempt:a.has('exempt'),ng:v('ng'),status:v('status'),joined:v('joined'),left:v('left'),unavailable};if(x)Object.assign(x,data);else state.families.push({id:uid(),...data});persist(`${v('name')} 家庭情報を更新`);close();toast('保存しました')}});
+
+document.addEventListener('visibilitychange',tick)
+window.addEventListener('pageshow',tick)
+setInterval(tick,30000)
+if(settle())persist('終了した活動を実績に反映')
+else render()
 </script></body></html>
